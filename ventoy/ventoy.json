@@ -1,0 +1,117 @@
+{
+    "control": [
+        {
+            "VTOY_DEFAULT_MENU_MODE": "1"
+        },
+        {
+            "VTOY_FILT_DOT_UNDERSCORE_FILE": "1"
+        }
+    ],
+    "theme": {
+        "file": [
+            "/ventoy/themes/versora-fusion/theme.txt",
+            "/ventoy/themes/versora-midnight/theme.txt",
+            "/ventoy/themes/versora-graphite/theme.txt",
+            "/ventoy/themes/versora-verdant/theme.txt",
+            "/ventoy/themes/versora-clay/theme.txt",
+            "/ventoy/themes/versora-liquid/theme.txt"
+        ],
+        "default_file": 0,
+        "gfxmode": "1920x1080",
+        "display_mode": "GUI",
+        "ventoy_left": "84%",
+        "ventoy_top": "3.6%",
+        "ventoy_color": "#94a3b8",
+        "fonts": [
+            "/ventoy/themes/fonts/VSclacrumb-22.pf2",
+            "/ventoy/themes/fonts/VSclamono-16.pf2",
+            "/ventoy/themes/fonts/VSclamonob-16.pf2",
+            "/ventoy/themes/fonts/VSclamonol-18.pf2",
+            "/ventoy/themes/fonts/VSclaring-14.pf2",
+            "/ventoy/themes/fonts/VSclarow-24.pf2",
+            "/ventoy/themes/fonts/VSclarowsel-24.pf2",
+            "/ventoy/themes/fonts/VSclavalue-26.pf2",
+            "/ventoy/themes/fonts/VSfuscrumb-22.pf2",
+            "/ventoy/themes/fonts/VSfusmono-16.pf2",
+            "/ventoy/themes/fonts/VSfusmonob-16.pf2",
+            "/ventoy/themes/fonts/VSfusmonol-18.pf2",
+            "/ventoy/themes/fonts/VSfusring-14.pf2",
+            "/ventoy/themes/fonts/VSfusrow-24.pf2",
+            "/ventoy/themes/fonts/VSfusrowsel-24.pf2",
+            "/ventoy/themes/fonts/VSfusvalue-26.pf2",
+            "/ventoy/themes/fonts/VSgracrumb-22.pf2",
+            "/ventoy/themes/fonts/VSgramono-16.pf2",
+            "/ventoy/themes/fonts/VSgramonob-16.pf2",
+            "/ventoy/themes/fonts/VSgramonol-18.pf2",
+            "/ventoy/themes/fonts/VSgraring-14.pf2",
+            "/ventoy/themes/fonts/VSgrarow-24.pf2",
+            "/ventoy/themes/fonts/VSgrarowsel-24.pf2",
+            "/ventoy/themes/fonts/VSgravalue-26.pf2",
+            "/ventoy/themes/fonts/VSliqcrumb-22.pf2",
+            "/ventoy/themes/fonts/VSliqmono-16.pf2",
+            "/ventoy/themes/fonts/VSliqmonob-16.pf2",
+            "/ventoy/themes/fonts/VSliqmonol-18.pf2",
+            "/ventoy/themes/fonts/VSliqring-14.pf2",
+            "/ventoy/themes/fonts/VSliqrow-24.pf2",
+            "/ventoy/themes/fonts/VSliqrowsel-24.pf2",
+            "/ventoy/themes/fonts/VSliqvalue-26.pf2",
+            "/ventoy/themes/fonts/VSmidcrumb-22.pf2",
+            "/ventoy/themes/fonts/VSmidmono-16.pf2",
+            "/ventoy/themes/fonts/VSmidmonob-16.pf2",
+            "/ventoy/themes/fonts/VSmidmonol-18.pf2",
+            "/ventoy/themes/fonts/VSmidring-14.pf2",
+            "/ventoy/themes/fonts/VSmidrow-24.pf2",
+            "/ventoy/themes/fonts/VSmidrowsel-24.pf2",
+            "/ventoy/themes/fonts/VSmidvalue-26.pf2",
+            "/ventoy/themes/fonts/VSvercrumb-22.pf2",
+            "/ventoy/themes/fonts/VSvermono-16.pf2",
+            "/ventoy/themes/fonts/VSvermonob-16.pf2",
+            "/ventoy/themes/fonts/VSvermonol-18.pf2",
+            "/ventoy/themes/fonts/VSverring-14.pf2",
+            "/ventoy/themes/fonts/VSverrow-24.pf2",
+            "/ventoy/themes/fonts/VSverrowsel-24.pf2",
+            "/ventoy/themes/fonts/VSvervalue-26.pf2"
+        ]
+    },
+    "menu_class": [
+        {
+            "key": "ubuntu",
+            "class": "ubuntu"
+        },
+        {
+            "key": "deepin",
+            "class": "deepin"
+        },
+        {
+            "dir": "rhel",
+            "class": "red-hat"
+        }
+    ],
+    "menu_alias": [
+        {
+            "image": "/ISO/MX-19.1_x64.iso",
+            "alias": "MX 19.1 ISO file For me"
+        },
+        {
+            "image": "/cn_windows_10_enterprise_ltsc_2019_x64_dvd_9c09ff24.iso",
+            "alias": "我的 Windows 10 系统"
+        }
+    ],
+    "auto_install": [
+        {
+            "image": "/ISO/cn_windows_10.iso",
+            "template": "/ventoy/script/windows_unattended.cfg"
+        },
+        {
+            "image": "/ISO/cn_windows_server_2012_r2_vl_x64_dvd_2979220.iso",
+            "template": [
+                "/ventoy/script/windows_unattended1.xml",
+                "/ventoy/script/windows_unattended2.xml",
+                "/ventoy/script/windows_unattended3.xml",
+                "/ventoy/script/windows_unattended4.xml",
+                "/ventoy/script/windows_unattended5.xml",
+                "/ventoy/script/windows_unattended6.xml"
+            ]
+        }
+    ]
+}

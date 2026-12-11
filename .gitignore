@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.bak
+*.pf2.tmp
+build/build.json
+.DS_Store

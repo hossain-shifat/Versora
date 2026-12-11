@@ -1,0 +1,28 @@
+{
+    "control": [
+        {
+            "VTOY_DEFAULT_MENU_MODE": "1"
+        },
+        {
+            "VTOY_FILT_DOT_UNDERSCORE_FILE": "1"
+        }
+    ],
+    "theme": {
+        "file": "/ventoy/themes/versora-fusion/theme.txt",
+        "gfxmode": "1920x1080",
+        "display_mode": "GUI",
+        "ventoy_left": "84%",
+        "ventoy_top": "3.6%",
+        "ventoy_color": "#94a3b8",
+        "fonts": [
+            "/ventoy/themes/fonts/VSfuscrumb-22.pf2",
+            "/ventoy/themes/fonts/VSfusmono-16.pf2",
+            "/ventoy/themes/fonts/VSfusmonob-16.pf2",
+            "/ventoy/themes/fonts/VSfusmonol-18.pf2",
+            "/ventoy/themes/fonts/VSfusring-14.pf2",
+            "/ventoy/themes/fonts/VSfusrow-24.pf2",
+            "/ventoy/themes/fonts/VSfusrowsel-24.pf2",
+            "/ventoy/themes/fonts/VSfusvalue-26.pf2"
+        ]
+    }
+}

@@ -1,0 +1,3 @@
+Fonts in this folder are SIL Open Font License 1.1 (OFL) and are converted to GRUB .pf2 at build time:
+JetBrains Mono (see OFL-JetBrainsMono.txt), Space Grotesk, Chakra Petch, Nunito, Inter.
+Obtained from Fontsource (https://fontsource.org) / each project's upstream. Full OFL text: https://openfontlicense.org
