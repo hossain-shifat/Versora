@@ -168,9 +168,16 @@ def build_theme(ctx, theme, outroot):
     adir = os.path.join(ctx.assets, theme)
     sdir = os.path.join(adir, "slices")
     tdir = os.path.join(outroot, f"versora-{theme}")
-    if os.path.exists(tdir):
+    keep = {}
+    if os.path.exists(tdir):  # preview.png is not generated, keep it across rebuilds
+        for fn in ("preview.png",):
+            fp = os.path.join(tdir, fn)
+            if os.path.exists(fp):
+                keep[fn] = open(fp, "rb").read()
         shutil.rmtree(tdir)
     os.makedirs(tdir)
+    for fn, data in keep.items():
+        open(os.path.join(tdir, fn), "wb").write(data)
     L = []  # theme.txt lines
     P = lambda s="": L.append(s)
 

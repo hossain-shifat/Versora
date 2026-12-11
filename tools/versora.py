@@ -400,7 +400,7 @@ def sync(root, a):
     json.dump(sorted(e["image"] for e in gen), open(state_f, "w"))
     troot = os.path.join(vdir, "themes")
     for d in sorted(os.listdir(troot)) if os.path.isdir(troot) else []:
-        if d.startswith("versora-") and (not a.theme or d == "versora-" + a.theme):
+        if d.startswith("versora-") and (not a.theme or d == "versora-" + a.theme or d.startswith("versora-" + a.theme + "-v")):
             ok = update_theme_stats(os.path.join(troot, d), used, free, total, len(images), _fstype(root))
             print("stats ->", d, "ok" if ok else "skipped")
     print("done. backup:", jf + ".bak")

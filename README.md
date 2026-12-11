@@ -35,14 +35,18 @@ Your USB stays organized the way you already use it. Operating systems live in o
   <img src="assets/mockups/all-themes-grid.png" alt="All six Versora themes side by side" width="100%">
 </p>
 
+<div align="center">
+
 | Theme | Style | Accent | Typeface |
-|---|---|---|---|
+|:---:|:---:|:---:|:---:|
 | **Midnight** | Flat dark, hairline borders | ![4F8CFF](https://img.shields.io/badge/-4F8CFF-4F8CFF?style=flat-square) | Space Grotesk |
 | **Graphite** | Dark neomorphic, soft extruded shadows | ![A78BFA](https://img.shields.io/badge/-A78BFA-A78BFA?style=flat-square) | Space Grotesk |
 | **Verdant** | Neomorphic plus frosted glass | ![3DDC84](https://img.shields.io/badge/-3DDC84-3DDC84?style=flat-square) | Space Grotesk |
 | **Clay** | Soft, puffy claymorphism (light) | ![6C4CF1](https://img.shields.io/badge/-6C4CF1-6C4CF1?style=flat-square) | Nunito |
 | **Liquid glass** | macOS-inspired glass, system blue | ![0A84FF](https://img.shields.io/badge/-0A84FF-0A84FF?style=flat-square) | Inter |
 | **Fusion** | Neomorphic sci-fi with glass | ![38BDF8](https://img.shields.io/badge/-38BDF8-38BDF8?style=flat-square) | Chakra Petch |
+
+</div>
 
 All themes use **JetBrains Mono** for sizes, paths and key labels.
 
@@ -52,9 +56,9 @@ A calm, flat dark theme. Hairline borders do the structure work, one cobalt acce
 
 <p align="center"><img src="assets/mockups/laptop-midnight.png" alt="Midnight theme on a laptop" width="92%"></p>
 
-<p align="center"><img src="assets/previews/preview-midnight.png" alt="Midnight rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
+<p align="center"><img src="ventoy/themes/versora-midnight/preview.png" alt="Midnight rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
 
-**Install only this theme:** copy `ventoy/themes/versora-midnight/` and use [`examples/ventoy-midnight.json`](examples/ventoy-midnight.json). Steps are in [Install a single theme](#install-a-single-theme).
+**Install only this theme:** copy `ventoy/themes/versora-midnight/` and use [`single-theme/ventoy-midnight.json`](single-theme/ventoy-midnight.json). Steps are in [Install a single theme](#install-a-single-theme).
 
 ### Graphite
 
@@ -62,9 +66,9 @@ Dark neomorphism in charcoal. Surfaces and shadows share one hue, light comes fr
 
 <p align="center"><img src="assets/mockups/laptop-graphite.png" alt="Graphite theme on a laptop" width="92%"></p>
 
-<p align="center"><img src="assets/previews/preview-graphite.png" alt="Graphite rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
+<p align="center"><img src="ventoy/themes/versora-graphite/preview.png" alt="Graphite rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
 
-**Install only this theme:** copy `ventoy/themes/versora-graphite/` and use [`examples/ventoy-graphite.json`](examples/ventoy-graphite.json). Steps are in [Install a single theme](#install-a-single-theme).
+**Install only this theme:** copy `ventoy/themes/versora-graphite/` and use [`single-theme/ventoy-graphite.json`](single-theme/ventoy-graphite.json). Steps are in [Install a single theme](#install-a-single-theme).
 
 ### Verdant
 
@@ -72,9 +76,9 @@ Graphite's depth system in deep forest green, with a frosted glass main panel ov
 
 <p align="center"><img src="assets/mockups/laptop-verdant.png" alt="Verdant theme on a laptop" width="92%"></p>
 
-<p align="center"><img src="assets/previews/preview-verdant.png" alt="Verdant rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
+<p align="center"><img src="ventoy/themes/versora-verdant/preview.png" alt="Verdant rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
 
-**Install only this theme:** copy `ventoy/themes/versora-verdant/` and use [`examples/ventoy-verdant.json`](examples/ventoy-verdant.json). Steps are in [Install a single theme](#install-a-single-theme).
+**Install only this theme:** copy `ventoy/themes/versora-verdant/` and use [`single-theme/ventoy-verdant.json`](single-theme/ventoy-verdant.json). Steps are in [Install a single theme](#install-a-single-theme).
 
 ### Clay
 
@@ -82,9 +86,9 @@ The only light theme. Everything is inflated: large radii, a tinted drop shadow,
 
 <p align="center"><img src="assets/mockups/laptop-clay.png" alt="Clay theme on a laptop" width="92%"></p>
 
-<p align="center"><img src="assets/previews/preview-clay.png" alt="Clay rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
+<p align="center"><img src="ventoy/themes/versora-clay/preview.png" alt="Clay rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
 
-**Install only this theme:** copy `ventoy/themes/versora-clay/` and use [`examples/ventoy-clay.json`](examples/ventoy-clay.json). Steps are in [Install a single theme](#install-a-single-theme).
+**Install only this theme:** copy `ventoy/themes/versora-clay/` and use [`single-theme/ventoy-clay.json`](single-theme/ventoy-clay.json). Steps are in [Install a single theme](#install-a-single-theme).
 
 ### Liquid glass
 
@@ -92,9 +96,9 @@ A macOS dark-appearance look: heavy blur, a bright rim light on the top edge, sy
 
 <p align="center"><img src="assets/mockups/laptop-liquid.png" alt="Liquid glass theme on a laptop" width="92%"></p>
 
-<p align="center"><img src="assets/previews/preview-liquid.png" alt="Liquid glass rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
+<p align="center"><img src="ventoy/themes/versora-liquid/preview.png" alt="Liquid glass rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
 
-**Install only this theme:** copy `ventoy/themes/versora-liquid/` and use [`examples/ventoy-liquid.json`](examples/ventoy-liquid.json). Steps are in [Install a single theme](#install-a-single-theme).
+**Install only this theme:** copy `ventoy/themes/versora-liquid/` and use [`single-theme/ventoy-liquid.json`](single-theme/ventoy-liquid.json). Steps are in [Install a single theme](#install-a-single-theme).
 
 ### Fusion
 
@@ -102,9 +106,9 @@ Neomorphic keys and wells combined with sci-fi details: a cut-corner main panel,
 
 <p align="center"><img src="assets/mockups/laptop-fusion.png" alt="Fusion theme on a laptop" width="92%"></p>
 
-<p align="center"><img src="assets/previews/preview-fusion.png" alt="Fusion rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
+<p align="center"><img src="ventoy/themes/versora-fusion/preview.png" alt="Fusion rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
 
-**Install only this theme:** copy `ventoy/themes/versora-fusion/` and use [`examples/ventoy-fusion.json`](examples/ventoy-fusion.json). Steps are in [Install a single theme](#install-a-single-theme).
+**Install only this theme:** copy `ventoy/themes/versora-fusion/` and use [`single-theme/ventoy-fusion.json`](single-theme/ventoy-fusion.json). Steps are in [Install a single theme](#install-a-single-theme).
 
 ---
 
@@ -191,19 +195,23 @@ USB drive
 > Theme folder and file names above are examples. Use the names inside the release you downloaded. `"VTOY_DEFAULT_MENU_MODE": "1"` makes Ventoy start in tree view, which is how the folders are shown in the previews.
 
 > **Important**
-> Versora themes use their own GRUB fonts (`.pf2`). Ventoy only loads fonts listed in a `"fonts"` array inside the `theme` block, so the short example above also needs that array and the font files in `ventoy/themes/fonts/`. The ready-made files in [`examples/`](examples) and the sections below include it.
+> Versora themes use their own GRUB fonts (`.pf2`). Ventoy only loads fonts listed in a `"fonts"` array inside the `theme` block, so the short example above also needs that array and the font files in `ventoy/themes/fonts/`. The ready-made files in [`single-theme/`](single-theme) and the sections below include it.
 
 ### Choosing a resolution
 
 `gfxmode` sets the menu resolution. The assets are drawn at 3x, so any value scales cleanly:
 
+<div align="center">
+
 | Screen | Suggested `gfxmode` |
-|---|---|
+|:---:|:---:|
 | Small laptops | `1366x768` |
 | Most laptops and monitors | `1920x1080` |
 | QHD | `2560x1440` |
 | 4K | `3840x2160` |
 | Let GRUB decide | `max` |
+
+</div>
 
 If a theme does not appear, check that the JSON is valid, that the `file` path matches the folder on the USB, and that the resolution is one your screen supports. See Ventoy's official [theme plugin documentation](https://www.ventoy.net/en/plugin_theme.html) for every option, including multiple themes and per-firmware settings.
 
@@ -241,14 +249,18 @@ Use this when you want only one look and a smaller USB folder.
 1. Copy the theme folder, for example `ventoy/themes/versora-midnight/`, to `ventoy/themes/` on the USB.
 2. Copy that theme's fonts from `ventoy/themes/fonts/` to `ventoy/themes/fonts/` on the USB. Each theme has 8 font files that start with its own prefix:
 
+<div align="center">
+
 | Theme | Folder | Font files start with | Ready-made config |
-|---|---|---|---|
-| Fusion | `versora-fusion` | `VSfus` | [`examples/ventoy-fusion.json`](examples/ventoy-fusion.json) |
-| Midnight | `versora-midnight` | `VSmid` | [`examples/ventoy-midnight.json`](examples/ventoy-midnight.json) |
-| Graphite | `versora-graphite` | `VSgra` | [`examples/ventoy-graphite.json`](examples/ventoy-graphite.json) |
-| Verdant | `versora-verdant` | `VSver` | [`examples/ventoy-verdant.json`](examples/ventoy-verdant.json) |
-| Clay | `versora-clay` | `VScla` | [`examples/ventoy-clay.json`](examples/ventoy-clay.json) |
-| Liquid glass | `versora-liquid` | `VSliq` | [`examples/ventoy-liquid.json`](examples/ventoy-liquid.json) |
+|:---:|:---:|:---:|:---:|
+| Fusion | `versora-fusion` | `VSfus` | [`single-theme/ventoy-fusion.json`](single-theme/ventoy-fusion.json) |
+| Midnight | `versora-midnight` | `VSmid` | [`single-theme/ventoy-midnight.json`](single-theme/ventoy-midnight.json) |
+| Graphite | `versora-graphite` | `VSgra` | [`single-theme/ventoy-graphite.json`](single-theme/ventoy-graphite.json) |
+| Verdant | `versora-verdant` | `VSver` | [`single-theme/ventoy-verdant.json`](single-theme/ventoy-verdant.json) |
+| Clay | `versora-clay` | `VScla` | [`single-theme/ventoy-clay.json`](single-theme/ventoy-clay.json) |
+| Liquid glass | `versora-liquid` | `VSliq` | [`single-theme/ventoy-liquid.json`](single-theme/ventoy-liquid.json) |
+
+</div>
 
 3. Use the matching example as your `ventoy/ventoy.json`, or merge its `"theme"` block into yours. Midnight looks like this:
 
@@ -287,13 +299,17 @@ With more than one path in `"file"`, press **F5** in the Ventoy menu and choose 
 
 The themes are ordinary GRUB themes (PNG images, `.pf2` fonts and a `theme.txt`), so they do not depend on the firmware type. Ventoy's `theme` block applies to every mode. Here is what has actually been checked:
 
+<div align="center">
+
 | Boot mode | Ventoy key | Status |
-|---|---|---|
+|:---:|:---:|:---:|
 | Legacy BIOS (x86) | `theme_legacy` | Rendered in real GRUB under QEMU (BIOS) |
 | UEFI x64 | `theme_uefi` | Rendered in real GRUB under QEMU (OVMF UEFI) |
 | UEFI IA32 (32-bit) | `theme_ia32` | Not tested |
 | UEFI ARM64 | `theme_aa64` | Not tested |
 | UEFI MIPS64EL | `theme_mips` | Not tested |
+
+</div>
 
 Notes:
 
@@ -321,14 +337,18 @@ See Ventoy's [dual option documentation](https://www.ventoy.net/en/plugin_dual_o
 
 Ventoy shows the file name of every image. `tools/versora.py` reads the names on your USB and writes short menu names into `ventoy.json` (`menu_alias`). It runs on your computer, not in the boot menu, and needs only Python 3.
 
+<div align="center">
+
 | File name | Menu name |
-|---|---|
+|:---:|:---:|
 | `Windows11_Client_x64_26h6.iso` | Windows 11 26H6 |
 | `Win10_22H2_English_x64v1.iso` | Windows 10 22H2 |
 | `ubuntu-24.04.1-desktop-amd64.iso` | Ubuntu Desktop 24.04.1 |
 | `Fedora-Workstation-Live-x86_64-40-1.14.iso` | Fedora Workstation 40 |
 | `debian-12.5.0-amd64-netinst.iso` | Debian Netinst 12.5.0 |
 | `kali-linux-2024.1-live-amd64.iso` | Kali Linux Live 2024.1 |
+
+</div>
 
 ```bash
 # preview names, nothing is written
@@ -345,12 +365,16 @@ python tools/versora.py sync /media/you/Ventoy
 - Keeps every alias you wrote by hand and saves a `ventoy.json.bak` backup before it writes.
 - Updates **used, free, total, image count and file system** in every installed Versora theme and redraws the ring gauges (rings need `pip install pillow`). Run it again after adding images, because GRUB cannot read the disk by itself.
 
+<div align="center">
+
 | Option | Effect |
-|---|---|
+|:---:|:---:|
 | `--dry-run` | Show the result and write nothing |
 | `--order "name version edition"` | `Ubuntu 24.04.1 Desktop` instead of `Ubuntu Desktop 24.04.1` |
 | `--size` | Add the file size to each name |
 | `--theme fusion` | Update the stats of one theme only |
+
+</div>
 
 Run the parser tests with `python -m unittest discover -s tools/tests`. Names it does not know are cleaned with generic rules (architecture, language and build tags removed), so unusual files still get a readable name.
 
@@ -392,17 +416,23 @@ The number matches the component list below. Stretchable parts also come as nine
 <theme>_<number>_<component>_{nw,n,ne,w,c,e,sw,s,se}.png
 ```
 
+<div align="center">
+
 | Piece | Behavior |
-|---|---|
+|:---:|:---:|
 | `nw` `ne` `sw` `se` | Corners, never stretched |
 | `n` `s` | Top and bottom edges, stretch left-right |
 | `w` `e` | Left and right edges, stretch up-down |
 | `c` | Center, stretches both ways |
 
+</div>
+
 ### Components
 
+<div align="center">
+
 | # | Component | # | Component |
-|---|---|---|---|
+|:---:|:---:|:---:|:---:|
 | 01 | Canvas (and canvas-glass) | 14 | Row icon (folder, ISO, back) |
 | 02 | Header bar | 15 | Size column (text) |
 | 03 | Brand lockup and mark | 16 | Type tag |
@@ -416,6 +446,8 @@ The number matches the component list below. Stretchable parts also come as nine
 | 11 | Back row | 24 | Dialog box |
 | 12 | List row | 25 | Dialog scrim |
 | 13 | Selected row | 26 | Window dots (Liquid glass) |
+
+</div>
 
 Text parts (15, 18, 23) are drawn by GRUB labels. Some parts are intentionally transparent in certain themes, for example Midnight's ghost buttons.
 
@@ -480,7 +512,7 @@ Please keep the same layout and component names so new themes stay swappable.
 
 Released under the MIT License. See [LICENSE](LICENSE) for details.
 
-## 🙏 Credits
+## 🏅 Credits
 
 - [Ventoy](https://www.ventoy.net) by longpanda, the bootable USB solution these themes are made for
 - [GNU GRUB](https://www.gnu.org/software/grub/), which draws the menu
