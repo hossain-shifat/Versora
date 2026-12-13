@@ -1,0 +1,42 @@
+{
+    "theme": {
+        "file": "/ventoy/themes/versora-fusion/theme.txt",
+        "gfxmode": "1920x1080",
+        "display_mode": "GUI",
+        "ventoy_left": "3.12%",
+        "ventoy_top": "96.94%",
+        "ventoy_color": "#94a3b8",
+        "fonts": [
+            "/ventoy/themes/fonts/VSfusbtn-20.pf2",
+            "/ventoy/themes/fonts/VSfuscrumb-22.pf2",
+            "/ventoy/themes/fonts/VSfuskey-16.pf2",
+            "/ventoy/themes/fonts/VSfusmono-16.pf2",
+            "/ventoy/themes/fonts/VSfusmonob-16.pf2",
+            "/ventoy/themes/fonts/VSfusmonol-18.pf2",
+            "/ventoy/themes/fonts/VSfusring-16.pf2",
+            "/ventoy/themes/fonts/VSfusrow-24.pf2",
+            "/ventoy/themes/fonts/VSfusrowsel-24.pf2",
+            "/ventoy/themes/fonts/VSfusvalue-26.pf2"
+        ]
+    },
+    "theme_legacy": {
+        "file": "/ventoy/themes/versora-fusion-1024x768/theme.txt",
+        "gfxmode": "1024x768",
+        "display_mode": "GUI",
+        "ventoy_left": "3.12%",
+        "ventoy_top": "85.16%",
+        "ventoy_color": "#94a3b8",
+        "fonts": [
+            "/ventoy/themes/fonts/VSfusbtn-10.pf2",
+            "/ventoy/themes/fonts/VSfuscrumb-12.pf2",
+            "/ventoy/themes/fonts/VSfuskey-10.pf2",
+            "/ventoy/themes/fonts/VSfusmono-10.pf2",
+            "/ventoy/themes/fonts/VSfusmonob-10.pf2",
+            "/ventoy/themes/fonts/VSfusmonol-10.pf2",
+            "/ventoy/themes/fonts/VSfusring-10.pf2",
+            "/ventoy/themes/fonts/VSfusrow-13.pf2",
+            "/ventoy/themes/fonts/VSfusrowsel-13.pf2",
+            "/ventoy/themes/fonts/VSfusvalue-14.pf2"
+        ]
+    }
+}

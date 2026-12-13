@@ -1,0 +1,42 @@
+{
+    "theme": {
+        "file": "/ventoy/themes/versora-midnight/theme.txt",
+        "gfxmode": "1920x1080",
+        "display_mode": "GUI",
+        "ventoy_left": "3.12%",
+        "ventoy_top": "96.94%",
+        "ventoy_color": "#9aa6ba",
+        "fonts": [
+            "/ventoy/themes/fonts/VSmidbtn-20.pf2",
+            "/ventoy/themes/fonts/VSmidcrumb-22.pf2",
+            "/ventoy/themes/fonts/VSmidkey-16.pf2",
+            "/ventoy/themes/fonts/VSmidmono-16.pf2",
+            "/ventoy/themes/fonts/VSmidmonob-16.pf2",
+            "/ventoy/themes/fonts/VSmidmonol-18.pf2",
+            "/ventoy/themes/fonts/VSmidring-16.pf2",
+            "/ventoy/themes/fonts/VSmidrow-24.pf2",
+            "/ventoy/themes/fonts/VSmidrowsel-24.pf2",
+            "/ventoy/themes/fonts/VSmidvalue-26.pf2"
+        ]
+    },
+    "theme_legacy": {
+        "file": "/ventoy/themes/versora-midnight-1024x768/theme.txt",
+        "gfxmode": "1024x768",
+        "display_mode": "GUI",
+        "ventoy_left": "3.12%",
+        "ventoy_top": "85.16%",
+        "ventoy_color": "#9aa6ba",
+        "fonts": [
+            "/ventoy/themes/fonts/VSmidbtn-10.pf2",
+            "/ventoy/themes/fonts/VSmidcrumb-12.pf2",
+            "/ventoy/themes/fonts/VSmidkey-10.pf2",
+            "/ventoy/themes/fonts/VSmidmono-10.pf2",
+            "/ventoy/themes/fonts/VSmidmonob-10.pf2",
+            "/ventoy/themes/fonts/VSmidmonol-10.pf2",
+            "/ventoy/themes/fonts/VSmidring-10.pf2",
+            "/ventoy/themes/fonts/VSmidrow-13.pf2",
+            "/ventoy/themes/fonts/VSmidrowsel-13.pf2",
+            "/ventoy/themes/fonts/VSmidvalue-14.pf2"
+        ]
+    }
+}

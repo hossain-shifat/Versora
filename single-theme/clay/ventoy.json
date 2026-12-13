@@ -1,0 +1,42 @@
+{
+    "theme": {
+        "file": "/ventoy/themes/versora-clay/theme.txt",
+        "gfxmode": "1920x1080",
+        "display_mode": "GUI",
+        "ventoy_left": "3.12%",
+        "ventoy_top": "96.94%",
+        "ventoy_color": "#645d85",
+        "fonts": [
+            "/ventoy/themes/fonts/VSclabtn-20.pf2",
+            "/ventoy/themes/fonts/VSclacrumb-22.pf2",
+            "/ventoy/themes/fonts/VSclakey-16.pf2",
+            "/ventoy/themes/fonts/VSclamono-16.pf2",
+            "/ventoy/themes/fonts/VSclamonob-16.pf2",
+            "/ventoy/themes/fonts/VSclamonol-18.pf2",
+            "/ventoy/themes/fonts/VSclaring-16.pf2",
+            "/ventoy/themes/fonts/VSclarow-24.pf2",
+            "/ventoy/themes/fonts/VSclarowsel-24.pf2",
+            "/ventoy/themes/fonts/VSclavalue-26.pf2"
+        ]
+    },
+    "theme_legacy": {
+        "file": "/ventoy/themes/versora-clay-1024x768/theme.txt",
+        "gfxmode": "1024x768",
+        "display_mode": "GUI",
+        "ventoy_left": "3.12%",
+        "ventoy_top": "85.16%",
+        "ventoy_color": "#645d85",
+        "fonts": [
+            "/ventoy/themes/fonts/VSclabtn-10.pf2",
+            "/ventoy/themes/fonts/VSclacrumb-12.pf2",
+            "/ventoy/themes/fonts/VSclakey-10.pf2",
+            "/ventoy/themes/fonts/VSclamono-10.pf2",
+            "/ventoy/themes/fonts/VSclamonob-10.pf2",
+            "/ventoy/themes/fonts/VSclamonol-10.pf2",
+            "/ventoy/themes/fonts/VSclaring-10.pf2",
+            "/ventoy/themes/fonts/VSclarow-13.pf2",
+            "/ventoy/themes/fonts/VSclarowsel-13.pf2",
+            "/ventoy/themes/fonts/VSclavalue-14.pf2"
+        ]
+    }
+}

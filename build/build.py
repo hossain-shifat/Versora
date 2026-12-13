@@ -51,6 +51,73 @@ def scaled(img, ratio):
     return img.resize((max(1, round(w * ratio)), max(1, round(h * ratio))), Image.LANCZOS)
 
 
+OFF = [0, 0]  # letterbox offset in px (x, y) for screens that are not 16:9
+
+
+def X(v, ts):
+    return int(round(v * ts)) + OFF[0]
+
+
+def Y(v, ts):
+    return int(round(v * ts)) + OFF[1]
+
+
+_PF2 = {}
+
+
+def pf2_width(path, text):
+    """advance width (px) of text in a .pf2 font (used to place text runs exactly)"""
+    import struct
+    if path not in _PF2:
+        d = open(path, "rb").read()
+        p = 0
+        secs = {}
+        while p < len(d):
+            t = d[p:p + 4]
+            n = struct.unpack(">I", d[p + 4:p + 8])[0]
+            secs[t] = (p + 8, n)
+            p += 8 + (n if n != 0xFFFFFFFF else 0)
+            if t == b"DATA":
+                break
+        cs, cn = secs[b"CHIX"]
+        tab = {}
+        for k in range(cn // 9):
+            cp, fl, o = struct.unpack(">IBI", d[cs + k * 9:cs + k * 9 + 9])
+            tab[cp] = struct.unpack(">h", d[o + 8:o + 10])[0]
+        _PF2[path] = tab
+    tab = _PF2[path]
+    return sum(tab.get(ord(c), 8) for c in text)
+
+
+def pf2_name(path):
+    import struct
+    d = open(path, "rb").read()
+    p = 0
+    while p < len(d):
+        t = d[p:p + 4]
+        n = struct.unpack(">I", d[p + 4:p + 8])[0]
+        if t == b"NAME":
+            return d[p + 8:p + 8 + n].split(b"\x00")[0].decode()
+        p += 8 + (n if n != 0xFFFFFFFF else 0)
+    raise ValueError("no NAME in " + path)
+
+
+def pf2_vmetrics(path):
+    """(ascent, descent) in px of a .pf2 font"""
+    import struct
+    d = open(path, "rb").read()
+    p, out = 0, {}
+    while p < len(d):
+        t = d[p:p + 4]
+        n = struct.unpack(">I", d[p + 4:p + 8])[0]
+        if t in (b"ASCE", b"DESC"):
+            out[t] = struct.unpack(">H", d[p + 8:p + 10])[0]
+        if t == b"DATA":
+            break
+        p += 8 + (n if n != 0xFFFFFFFF else 0)
+    return out[b"ASCE"], out[b"DESC"]
+
+
 def px(v, ts):
     return int(round(v * ts))
 
@@ -112,18 +179,22 @@ def make_fonts(ctx, theme, outdir):
         "mono":     ("jbmono-400.ttf", 11),
         "monob":    ("jbmono-700.ttf", 11),
         "monol":    ("jbmono-500.ttf", 12),
-        "ring":     ("jbmono-700.ttf", 9),
+        "ring":     ("jbmono-700.ttf", 11),
+        "key":      ("jbmono-700.ttf", 11),
+        "btn":      (f"{pal['ui']}-600.ttf", 13),
     }
     names = {}
     os.makedirs(outdir, exist_ok=True)
     for role, (ttf, dsz) in specs.items():
-        size = max(8, px(dsz, ts))
+        size = max(10, px(dsz, ts))
         fam = f"VS{theme[:3]}{role}"
         fname = f"{fam}-{size}.pf2"
         subprocess.check_call([ctx.mkfont, "-s", str(size), "-n", fam, *RANGES,
                                "-o", os.path.join(outdir, fname), os.path.join(ctx.fonts, ttf)],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        names[role] = f"{fam} Regular {size}"
+        # grub-mkfont names the font "<family> <style from the TTF> <size>" (Bold, Medium ...):
+        # read the real name back so theme.txt asks for exactly that font
+        names[role] = pf2_name(os.path.join(outdir, fname))
         ctx.fontfiles.append(fname)
     return names
 
@@ -167,7 +238,7 @@ def build_theme(ctx, theme, outroot):
     ts, ratio = ctx.ts, ctx.ts / 3.0
     adir = os.path.join(ctx.assets, theme)
     sdir = os.path.join(adir, "slices")
-    tdir = os.path.join(outroot, f"versora-{theme}")
+    tdir = os.path.join(outroot, f"versora-{theme}{ctx.suffix}")
     keep = {}
     if os.path.exists(tdir):  # preview.png is not generated, keep it across rebuilds
         for fn in ("preview.png",):
@@ -183,7 +254,7 @@ def build_theme(ctx, theme, outroot):
 
     def place(name):
         c = man[name]
-        return px(c["place"]["x"], ts), px(c["place"]["y"], ts), c
+        return X(c["place"]["x"], ts), Y(c["place"]["y"], ts), c
 
     def put(name, outname=None, dx=0, dy=0):
         """copy+scale a component, emit +image"""
@@ -195,9 +266,17 @@ def build_theme(ctx, theme, outroot):
             return None
         img = scaled(Image.open(f).convert("RGBA"), ratio)
         outname = (outname or name) + ".png"
-        save(img, os.path.join(tdir, outname))
         x, y, _ = place(name)
-        P(f'+ image {{ left = {x + dx} top = {y + dy} file = "{outname}" }}')
+        x, y = x + dx, y + dy
+        # GRUB clamps negative positions to 0 (glass/clay main boxes carry shadow margin above the screen):
+        # cut the off-screen part away instead
+        if x < 0 or y < 0:
+            img = img.crop((max(0, -x), max(0, -y), img.width, img.height))
+            x, y = max(0, x), max(0, y)
+        if x + img.width > ctx.w or y + img.height > ctx.h:
+            img = img.crop((0, 0, min(img.width, ctx.w - x), min(img.height, ctx.h - y)))
+        save(img, os.path.join(tdir, outname))
+        P(f'+ image {{ left = {x} top = {y} file = "{outname}" }}')
         return c
 
     def put_stretch(name, outname, w_design, h_design=None, x_design=None, y_design=None):
@@ -212,11 +291,16 @@ def build_theme(ctx, theme, outroot):
         save(img, os.path.join(tdir, outname + ".png"))
         cx = (x_design if x_design is not None else c["place"]["x"] + m) - m
         cy = (y_design if y_design is not None else c["place"]["y"] + m) - m
-        P(f'+ image {{ left = {px(cx, ts)} top = {px(cy, ts)} file = "{outname}.png" }}')
+        P(f'+ image {{ left = {X(cx, ts)} top = {Y(cy, ts)} file = "{outname}.png" }}')
 
     def label(x, y, w, h, text, font, color, align="left", ident=None):
+        """GRUB draws label text from the TOP of the box, so centre the line box vertically in (y, h)"""
         idp = f'id = "{ident}" ' if ident else ""
-        P(f'+ label {{ {idp}left = {px(x, ts)} top = {px(y, ts)} width = {px(w, ts)} height = {px(h, ts)} '
+        fam, size = font.split(" ")[0], font.split(" ")[-1]
+        asc, desc = pf2_vmetrics(os.path.join(ctx.fontdir, f"{fam}-{size}.pf2"))
+        lh = (asc + desc) / ts
+        ytop = y + (h - lh) / 2.0
+        P(f'+ label {{ {idp}left = {X(x, ts)} top = {Y(ytop, ts)} width = {px(w, ts)} height = {px(lh, ts)} '
           f'text = "{text}" font = "{font}" color = "{color}" align = "{align}" }}')
 
     fonts = make_fonts(ctx, theme, os.path.join(ctx.fontdir))
@@ -225,7 +309,10 @@ def build_theme(ctx, theme, outroot):
     # ---- global properties
     glass = "canvas-glass" in man
     bg = Image.open(os.path.join(adir, man["canvas-glass" if glass else "canvas"]["file"])).convert("RGB")
-    save(bg.resize((ctx.w, ctx.h), Image.LANCZOS), os.path.join(tdir, "background.png"))
+    sc_ = max(ctx.w / bg.width, ctx.h / bg.height)
+    bgr = bg.resize((round(bg.width * sc_), round(bg.height * sc_)), Image.LANCZOS)
+    l_, t_ = (bgr.width - ctx.w) // 2, (bgr.height - ctx.h) // 2
+    save(bgr.crop((l_, t_, l_ + ctx.w, t_ + ctx.h)), os.path.join(tdir, "background.png"))
     P(f"# Versora / {TITLES[theme]} - Ventoy GRUB theme ({ctx.w}x{ctx.h})")
     P("# generated by build.py - edit src/ and rebuild, or run tools/versora.py sync for live stats")
     P('title-text: ""')
@@ -236,8 +323,8 @@ def build_theme(ctx, theme, outroot):
     if dl and export_slices(sdir, f"{theme}_24_dialog-box", ratio, tdir, "dialog"):
         dx, dy = 330 + 24, 80 + 24
         P(f"terminal-left = {px(dx, ts)}") if False else None
-        P(f'terminal-left: "{px(400, ts)}"')
-        P(f'terminal-top: "{px(170, ts)}"')
+        P(f'terminal-left: "{X(400, ts)}"')
+        P(f'terminal-top: "{Y(170, ts)}"')
         P(f'terminal-width: "{px(480, ts)}"')
         P(f'terminal-height: "{px(340, ts)}"')
         P(f'terminal-border: "{px(18, ts)}"')
@@ -255,11 +342,10 @@ def build_theme(ctx, theme, outroot):
     put("brand-lockup")
     put("theme-icon")
 
-    # status chips
-    chip_ready = man["status-chip-ready"]
-    put("status-chip-ready", "chip_ready")
-    put_stretch("status-chip", "chip_mode", 90, x_design=976, y_design=21)
-    put_stretch("status-chip", "chip_ver", 120, x_design=1076, y_design=21)
+    # status chips (x/width measured from the design render)
+    put_stretch("status-chip-ready", "chip_ready", 75, x_design=902, y_design=21)
+    put_stretch("status-chip", "chip_mode", 80, x_design=987, y_design=21)
+    put_stretch("status-chip", "chip_ver", 118, x_design=1078, y_design=21)
 
     # list-row / selected-row slices for boot_menu
     selfile = "/tmp/_sel.png"
@@ -310,46 +396,50 @@ def build_theme(ctx, theme, outroot):
     # ---- header text
     mono, monob, monol = fonts["mono"], fonts["monob"], fonts["monol"]
     ct = pal["text"]; cm = pal["muted"]; ca = pal["accent"]
-    rdot = chip_ready["content_origin"]
-    label(886 + 26, 21 + 7, 52, 16, "Ready", monol, ct)
-    label(976, 21 + 7, 90, 16, "Ventoy", monol, ct, "center")
-    # Ventoy draws its own version string at ventoy_left/ventoy_top (see ventoy.json)
+
+    def fontfile(name):
+        return os.path.join(ctx.fontdir, f"{name.split(' ')[0]}-{name.split(' ')[-1]}.pf2")
+
+    # brand sub-title: "|  BOOT MANAGER" after the wordmark
+    lk = Image.open(os.path.join(adir, man["brand-lockup"]["file"])).convert("RGBA")
+    bb = lk.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
+    sep_x = man["brand-lockup"]["place"]["x"] + bb[2] / 3.0 + 14
+    label(sep_x, 24, 6, 24, "|", mono, cm)
+    label(sep_x + 13, 24, 160, 24, "BOOT MANAGER", mono, cm)
+    label(902 + 27, 21, 44, 29, "Ready", monol, ct)
+    label(987, 21, 80, 29, "Ventoy", monol, ct, "center")
+    label(1078, 21, 118, 29, "Boot Menu", monol, ct, "center")
 
     # ---- main box texts
-    label(300 + 46, 90 + 13, 520, 20, "Drive  \u203a  Boot images", fonts["crumb"], ct)
-    label(892, 97 + 7, 88, 16, "images", monol, ca, "center", "vs_count")  # replaced by sync with real count
-    ch = man.get("column-header")
-    label(294 + 62, 156 + 5, 200, 16, "NAME", mono, cm)
-    label(294 + 14, 554 + 13, 460, 16, "@VTOY_HOTKEY_TIP@", mono, cm)
-    label(1000 - 14 - 200, 554 + 13, 200, 16, "Enter \u25b8 boot image", mono, cm, "right")
+    cf = fontfile(fonts["crumb"])
+    x0 = 346.0
+    gap = 8.0
+    w_drive = pf2_width(cf, "Drive") / ts
+    w_sep = pf2_width(cf, "\u203a") / ts
+    label(x0, 90, w_drive + 4, 44, "Drive", fonts["crumb"], cm)
+    label(x0 + w_drive + gap, 90, w_sep + 4, 44, "\u203a", fonts["crumb"], cm)
+    label(x0 + w_drive + w_sep + 2 * gap, 90, 300, 44, "Boot images", fonts["crumb"], ct)
+    label(892, 97, 88, 29, "images", monol, ca, "center", "vs_count")  # replaced by sync with the real count
+    label(356, 156, 120, 24, "NAME", mono, cm)
+    label(308, 554, 430, 40, "@VTOY_HOTKEY_TIP@", mono, cm)
+    label(686, 554, 300, 40, "Enter \u25b8 boot image", mono, cm, "right")
 
     # Ventoy mode flags (empty unless active)
     for i, tag in enumerate(("@VTOY_MEM_DISK@", "@VTOY_ISO_RAW@", "@VTOY_GRUB2_MODE@", "@VTOY_WIMBOOT_MODE@", "@VTOY_ISO_UEFI_DRV@")):
-        label(300 + i * 114, 33, 112, 16, tag, monob, "#fbbf24" if theme != "clay" else "#b45309", "center")
+        label(300 + i * 114, 21, 112, 29, tag, monob, "#fbbf24" if theme != "clay" else "#b45309", "center")
 
-    # ---- control bar : buttons + keycaps
-    keys = [("Enter", "Boot", True), ("\u2191\u2193", "Move", False), ("Esc", "Back", False),
+    # ---- control bar : buttons + keycaps (x / width measured from the design render)
+    keys = [("Enter", "Boot", True), ("\u2191 \u2193", "Move", False), ("Esc", "Back", False),
             ("F2", "Browse", False), ("F5", "Tools", False), ("F7", "Mode", False)]
-    bc = man.get("button")
-    kc = man.get("keycap")
-    for i, (k, lab, primary) in enumerate(keys):
-        bx_content = 40 + i * 110
+    BTN = [(42, 109.3, 53, 12), (162, 97.3, 40, 9), (270, 96, 40, 9), (377.3, 102, 40, 9), (490, 96, 40, 9), (597.3, 91, 40, 9)]
+    for i, ((k, lab, primary), (bx, bw, kw, gp)) in enumerate(zip(keys, BTN)):
         nm = "button-primary" if primary else "button"
-        if nm in man and "file" in man[nm]:
-            c = man[nm]
-            im = scaled(Image.open(os.path.join(adir, c["file"])).convert("RGBA"), ratio)
-            save(im, os.path.join(tdir, f"{nm}.png"))
-            P(f'+ image {{ left = {px(bx_content - c["design"]["margin"], ts)} top = {px(c["place"]["y"], ts)} file = "{nm}.png" }}')
-        if kc:
-            nm = "keycap-primary" if primary else "keycap"
-            c = man[nm]
-            im = scaled(Image.open(os.path.join(adir, c["file"])).convert("RGBA"), ratio)
-            save(im, os.path.join(tdir, f"{nm}.png"))
-            P(f'+ image {{ left = {px(bx_content + 6 - c["design"]["margin"], ts)} top = {px(c["place"]["y"], ts)} file = "{nm}.png" }}')
-        plate = primary and ("button-primary" in man and "file" in man["button-primary"])
-        ink = pal["ink"] if plate else ct
-        label(bx_content + 6, 646 + 5, 44, 16, k, monob, ca if not primary else pal["ink"], "center")
-        label(bx_content + 6 + 44 + 4, 646 + 5, 48, 16, lab, mono if not primary else monob, ink if primary else cm)
+        plate = nm in man and "file" in man[nm]
+        if plate:
+            put_stretch(nm, f"btn{i}", bw, 40, x_design=bx, y_design=639)
+        put_stretch("keycap-primary" if primary else "keycap", f"key{i}", kw, 26, x_design=bx + 6, y_design=646)
+        label(bx + 6, 646, kw, 26, k, fonts["key"], pal["ink"] if primary else ca, "center")
+        label(bx + 6 + kw + gp, 639, bw - kw - gp - 8, 40, lab, fonts["btn"], (pal["ink"] if plate else ct) if primary else ct)
 
     # ---- stat rings + text
     rings = {n: man.get(f"stat-ring-{n}") for n in ("used", "free", "total", "track")}
@@ -377,24 +467,23 @@ def build_theme(ctx, theme, outroot):
                 f = os.path.join(adir, sc["file"])
                 cim = scaled(Image.open(f).convert("RGBA"), ratio)
                 save(cim, os.path.join(tdir, "stat_card.png"))
-                P(f'+ image {{ left = {px(698 + 184 * pitch - 2, ts)} top = {px(sc["place"]["y"], ts)} file = "stat_card.png" }}')
-            P(f'+ image {{ left = {px(ox, ts)} top = {px(oy, ts)} file = "ring_track.png" }}')
+                P(f'+ image {{ left = {X(698 + 184 * pitch - 2, ts)} top = {Y(sc["place"]["y"], ts)} file = "stat_card.png" }}')
+            P(f'+ image {{ left = {X(ox, ts)} top = {Y(oy, ts)} file = "ring_track.png" }}')
             if n != "track":
-                P(f'+ image {{ left = {px(ox, ts)} top = {px(oy, ts)} file = "ring_{n}.png" }}')
+                P(f'+ image {{ left = {X(ox, ts)} top = {Y(oy, ts)} file = "ring_{n}.png" }}')
             cx, cy = ox + m, oy + m
-            label(cx, cy + 23, 54, 14, f"@STAT_{n.upper()}_PCT@" if False else ("--%%" if n != "total" else "100%%"),
-                  fonts["ring"], ct, "center", f"vs_{n}_pct")
-            label(cx + 66, cy + 6, 88, 12, title, mono, cm)
-            label(cx + 66, cy + 20, 120, 20, "--", fonts["value"], ct, "left", f"vs_{n}_val")
-            label(cx + 66, cy + 42, 120, 12, " ", mono, cm, "left", f"vs_{n}_sub")
+            label(cx, cy, 54, 54, "--%%" if n != "total" else "100%%", fonts["ring"], ct, "center", f"vs_{n}_pct")
+            label(cx + 66, cy, 88, 14, title, mono, cm)
+            label(cx + 66, cy + 15, 120, 24, "--", fonts["value"], ct, "left", f"vs_{n}_val")
+            label(cx + 66, cy + 41, 120, 12, " ", mono, cm, "left", f"vs_{n}_sub")
         ctx.statpos[theme] = {n: dict(ox=rings[n]["place"]["x"], oy=rings[n]["place"]["y"], m=rings[n]["design"]["margin"]) for n in ("used", "free", "total")}
 
     # ---- boot menu (must come last so it draws above static chrome)
     P()
-    mx, my, mw, mh = 292, 224, 700, 300
+    mx, my, mw, mh = 292, 186, 700, 350
     P("+ boot_menu {")
-    P(f"  left = {px(mx, ts)}")
-    P(f"  top = {px(my, ts)}")
+    P(f"  left = {X(mx, ts)}")
+    P(f"  top = {Y(my, ts)}")
     P(f"  width = {px(mw, ts)}")
     P(f"  height = {px(mh, ts)}")
     P(f'  item_font = "{fonts["row"]}"')
@@ -419,7 +508,7 @@ def build_theme(ctx, theme, outroot):
     # timeout (only visible while a timeout runs)
     P("+ label {")
     P('  id = "__timeout__"')
-    P(f"  left = {px(276, ts)} top = {px(599, ts)} width = {px(728, ts)} height = {px(16, ts)}")
+    P(f"  left = {X(276, ts)} top = {Y(598, ts)} width = {px(728, ts)} height = {px(20, ts)}")
     P('  text = "@TIMEOUT_NOTIFICATION_MIDDLE@"')
     P(f'  font = "{mono}" color = "{ca}" align = "center"')
     P("}")
@@ -435,6 +524,11 @@ def build_theme(ctx, theme, outroot):
             head.append(ln)
     out = head + [""] + ["\n".join(b) for b in reversed(blocks)]
     open(os.path.join(tdir, "theme.txt"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+    # where Ventoy should print its own version text (bottom-left strip) + resolution, for ventoy.json
+    json.dump({"res": f"{ctx.w}x{ctx.h}",
+               "ventoy_left": f"{X(40, ts) * 100.0 / ctx.w:.2f}%",
+               "ventoy_top": f"{Y(698, ts) * 100.0 / ctx.h:.2f}%",
+               "ventoy_color": pal["muted"]}, open(os.path.join(tdir, "meta.json"), "w"), indent=1)
     return tdir
 
 
@@ -445,12 +539,16 @@ def main():
     ap.add_argument("--mkfont", default=shutil.which("grub-mkfont") or shutil.which("grub2-mkfont") or "grub-mkfont")
     ap.add_argument("--out", default=os.path.join(ROOT, "ventoy", "themes"))
     ap.add_argument("--res", default="1920x1080")
+    ap.add_argument("--suffix", default="", help="folder suffix, e.g. -1280x720")
     ap.add_argument("--themes", default="fusion,midnight,graphite,verdant,clay,liquid")
     a = ap.parse_args()
     ctx = Ctx()
     ctx.assets, ctx.fonts, ctx.mkfont = a.assets, a.fonts, a.mkfont
     ctx.w, ctx.h = [int(v) for v in a.res.split("x")]
-    ctx.ts = ctx.w / 1280.0
+    ctx.ts = min(ctx.w / 1280.0, ctx.h / 720.0)
+    ctx.suffix = a.suffix
+    OFF[0] = int(round((ctx.w - 1280 * ctx.ts) / 2))
+    OFF[1] = int(round((ctx.h - 720 * ctx.ts) / 2))
     ctx.man = load_manifest(a.assets)
     ctx.fontdir = os.path.join(a.out, "fonts")
     ctx.fontfiles, ctx.fontnames, ctx.statpos = [], {}, {}

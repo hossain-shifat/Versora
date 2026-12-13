@@ -1,0 +1,22 @@
+{
+    "theme": {
+        "file": "/ventoy/themes/versora-clay-1280x720/theme.txt",
+        "gfxmode": "1280x720",
+        "display_mode": "GUI",
+        "ventoy_left": "3.12%",
+        "ventoy_top": "96.94%",
+        "ventoy_color": "#645d85",
+        "fonts": [
+            "/ventoy/themes/fonts/VSclabtn-13.pf2",
+            "/ventoy/themes/fonts/VSclacrumb-15.pf2",
+            "/ventoy/themes/fonts/VSclakey-11.pf2",
+            "/ventoy/themes/fonts/VSclamono-11.pf2",
+            "/ventoy/themes/fonts/VSclamonob-11.pf2",
+            "/ventoy/themes/fonts/VSclamonol-12.pf2",
+            "/ventoy/themes/fonts/VSclaring-11.pf2",
+            "/ventoy/themes/fonts/VSclarow-16.pf2",
+            "/ventoy/themes/fonts/VSclarowsel-16.pf2",
+            "/ventoy/themes/fonts/VSclavalue-17.pf2"
+        ]
+    }
+}

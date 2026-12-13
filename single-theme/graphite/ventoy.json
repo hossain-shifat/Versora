@@ -1,0 +1,42 @@
+{
+    "theme": {
+        "file": "/ventoy/themes/versora-graphite/theme.txt",
+        "gfxmode": "1920x1080",
+        "display_mode": "GUI",
+        "ventoy_left": "3.12%",
+        "ventoy_top": "96.94%",
+        "ventoy_color": "#aba7bc",
+        "fonts": [
+            "/ventoy/themes/fonts/VSgrabtn-20.pf2",
+            "/ventoy/themes/fonts/VSgracrumb-22.pf2",
+            "/ventoy/themes/fonts/VSgrakey-16.pf2",
+            "/ventoy/themes/fonts/VSgramono-16.pf2",
+            "/ventoy/themes/fonts/VSgramonob-16.pf2",
+            "/ventoy/themes/fonts/VSgramonol-18.pf2",
+            "/ventoy/themes/fonts/VSgraring-16.pf2",
+            "/ventoy/themes/fonts/VSgrarow-24.pf2",
+            "/ventoy/themes/fonts/VSgrarowsel-24.pf2",
+            "/ventoy/themes/fonts/VSgravalue-26.pf2"
+        ]
+    },
+    "theme_legacy": {
+        "file": "/ventoy/themes/versora-graphite-1024x768/theme.txt",
+        "gfxmode": "1024x768",
+        "display_mode": "GUI",
+        "ventoy_left": "3.12%",
+        "ventoy_top": "85.16%",
+        "ventoy_color": "#aba7bc",
+        "fonts": [
+            "/ventoy/themes/fonts/VSgrabtn-10.pf2",
+            "/ventoy/themes/fonts/VSgracrumb-12.pf2",
+            "/ventoy/themes/fonts/VSgrakey-10.pf2",
+            "/ventoy/themes/fonts/VSgramono-10.pf2",
+            "/ventoy/themes/fonts/VSgramonob-10.pf2",
+            "/ventoy/themes/fonts/VSgramonol-10.pf2",
+            "/ventoy/themes/fonts/VSgraring-10.pf2",
+            "/ventoy/themes/fonts/VSgrarow-13.pf2",
+            "/ventoy/themes/fonts/VSgrarowsel-13.pf2",
+            "/ventoy/themes/fonts/VSgravalue-14.pf2"
+        ]
+    }
+}

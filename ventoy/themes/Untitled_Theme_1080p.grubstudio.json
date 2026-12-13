@@ -1,0 +1,90 @@
+{
+  "format": "grub-studio-project",
+  "version": 1,
+  "savedAt": "2026-12-12T15:08:23.647Z",
+  "document": {
+    "name": "Untitled_Theme_1080p",
+    "resolution": {
+      "label": "1920x1080 FHD",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9"
+    },
+    "globals": {
+      "titleText": "",
+      "desktopImage": "background.png",
+      "desktopColor": "#0B0E14",
+      "terminalFont": "",
+      "terminalBox": ""
+    },
+    "nodes": [
+      {
+        "id": "distro_logo_cpvo",
+        "type": "image",
+        "name": "distro_logo",
+        "transform": {
+          "x": 7,
+          "y": 5,
+          "width": 1920,
+          "height": 1080,
+          "anchor": "nw",
+          "usePercentage": false
+        },
+        "editorMeta": {
+          "visible": true,
+          "locked": false
+        },
+        "properties": {
+          "file": "background.png"
+        }
+      },
+      {
+        "id": "canvas_group_trbq",
+        "type": "hbox",
+        "name": "canvas_group",
+        "transform": {
+          "x": 480,
+          "y": 230,
+          "width": 900,
+          "height": 569,
+          "anchor": "nw",
+          "usePercentage": false
+        },
+        "editorMeta": {
+          "visible": true,
+          "locked": false
+        },
+        "properties": {},
+        "children": []
+      }
+    ]
+  },
+  "workspace": {
+    "zoom": 0.47,
+    "panOffset": {
+      "x": 0,
+      "y": 0
+    },
+    "isLayersPanelOpen": false,
+    "grid": {
+      "showGrid": true,
+      "style": "lines",
+      "size": 20,
+      "majorDivision": 5,
+      "contrast": "subtle"
+    },
+    "snap": {
+      "enabled": true,
+      "snapToGrid": true,
+      "snapToObjects": true,
+      "snapToCanvas": true,
+      "threshold": 6
+    }
+  },
+  "assetsManifest": {
+    "styledBoxPatterns": [],
+    "referencedFiles": [
+      "background.png"
+    ]
+  }
+}
