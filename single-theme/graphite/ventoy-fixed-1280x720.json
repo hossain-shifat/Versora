@@ -1,0 +1,22 @@
+{
+    "theme": {
+        "file": "/ventoy/themes/versora-graphite-1280x720/theme.txt",
+        "gfxmode": "1280x720",
+        "display_mode": "GUI",
+        "ventoy_left": "3%",
+        "ventoy_top": "97%",
+        "ventoy_color": "#aba7bc",
+        "fonts": [
+            "/ventoy/themes/fonts/VSgrabtn-13.pf2",
+            "/ventoy/themes/fonts/VSgracrumb-15.pf2",
+            "/ventoy/themes/fonts/VSgrakey-11.pf2",
+            "/ventoy/themes/fonts/VSgramono-11.pf2",
+            "/ventoy/themes/fonts/VSgramonob-11.pf2",
+            "/ventoy/themes/fonts/VSgramonol-12.pf2",
+            "/ventoy/themes/fonts/VSgraring-11.pf2",
+            "/ventoy/themes/fonts/VSgrarow-16.pf2",
+            "/ventoy/themes/fonts/VSgrarowsel-16.pf2",
+            "/ventoy/themes/fonts/VSgravalue-17.pf2"
+        ]
+    }
+}

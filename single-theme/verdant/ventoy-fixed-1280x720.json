@@ -1,0 +1,22 @@
+{
+    "theme": {
+        "file": "/ventoy/themes/versora-verdant-1280x720/theme.txt",
+        "gfxmode": "1280x720",
+        "display_mode": "GUI",
+        "ventoy_left": "3%",
+        "ventoy_top": "97%",
+        "ventoy_color": "#9db8ab",
+        "fonts": [
+            "/ventoy/themes/fonts/VSverbtn-13.pf2",
+            "/ventoy/themes/fonts/VSvercrumb-15.pf2",
+            "/ventoy/themes/fonts/VSverkey-11.pf2",
+            "/ventoy/themes/fonts/VSvermono-11.pf2",
+            "/ventoy/themes/fonts/VSvermonob-11.pf2",
+            "/ventoy/themes/fonts/VSvermonol-12.pf2",
+            "/ventoy/themes/fonts/VSverring-11.pf2",
+            "/ventoy/themes/fonts/VSverrow-16.pf2",
+            "/ventoy/themes/fonts/VSverrowsel-16.pf2",
+            "/ventoy/themes/fonts/VSvervalue-17.pf2"
+        ]
+    }
+}

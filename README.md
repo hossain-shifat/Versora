@@ -56,9 +56,9 @@ A calm, flat dark theme. Hairline borders do the structure work, one cobalt acce
 
 <p align="center"><img src="assets/mockups/laptop-midnight.png" alt="Midnight theme on a laptop" width="92%"></p>
 
-<p align="center"><img src="ventoy/themes/versora-midnight/preview.png" alt="Midnight rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
+<p align="center"><img src="ventoy/themes/versora-midnight-1920x1080/preview.png" alt="Midnight rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
 
-**Install only this theme:** copy `ventoy/themes/versora-midnight/` (plus its two smaller builds) and use [`single-theme/midnight/ventoy.json`](single-theme/midnight/ventoy.json). Steps are in [Install a single theme](#install-a-single-theme).
+**Install only this theme:** copy the `versora-midnight-*` folders from `ventoy/themes/` and use [`single-theme/midnight/ventoy.json`](single-theme/midnight/ventoy.json). Steps are in [Install a single theme](#install-a-single-theme).
 
 ### Graphite
 
@@ -66,9 +66,9 @@ Dark neomorphism in charcoal. Surfaces and shadows share one hue, light comes fr
 
 <p align="center"><img src="assets/mockups/laptop-graphite.png" alt="Graphite theme on a laptop" width="92%"></p>
 
-<p align="center"><img src="ventoy/themes/versora-graphite/preview.png" alt="Graphite rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
+<p align="center"><img src="ventoy/themes/versora-graphite-1920x1080/preview.png" alt="Graphite rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
 
-**Install only this theme:** copy `ventoy/themes/versora-graphite/` (plus its two smaller builds) and use [`single-theme/graphite/ventoy.json`](single-theme/graphite/ventoy.json). Steps are in [Install a single theme](#install-a-single-theme).
+**Install only this theme:** copy the `versora-graphite-*` folders from `ventoy/themes/` and use [`single-theme/graphite/ventoy.json`](single-theme/graphite/ventoy.json). Steps are in [Install a single theme](#install-a-single-theme).
 
 ### Verdant
 
@@ -76,9 +76,9 @@ Graphite's depth system in deep forest green, with a frosted glass main panel ov
 
 <p align="center"><img src="assets/mockups/laptop-verdant.png" alt="Verdant theme on a laptop" width="92%"></p>
 
-<p align="center"><img src="ventoy/themes/versora-verdant/preview.png" alt="Verdant rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
+<p align="center"><img src="ventoy/themes/versora-verdant-1920x1080/preview.png" alt="Verdant rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
 
-**Install only this theme:** copy `ventoy/themes/versora-verdant/` (plus its two smaller builds) and use [`single-theme/verdant/ventoy.json`](single-theme/verdant/ventoy.json). Steps are in [Install a single theme](#install-a-single-theme).
+**Install only this theme:** copy the `versora-verdant-*` folders from `ventoy/themes/` and use [`single-theme/verdant/ventoy.json`](single-theme/verdant/ventoy.json). Steps are in [Install a single theme](#install-a-single-theme).
 
 ### Clay
 
@@ -86,9 +86,9 @@ The only light theme. Everything is inflated: large radii, a tinted drop shadow,
 
 <p align="center"><img src="assets/mockups/laptop-clay.png" alt="Clay theme on a laptop" width="92%"></p>
 
-<p align="center"><img src="ventoy/themes/versora-clay/preview.png" alt="Clay rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
+<p align="center"><img src="ventoy/themes/versora-clay-1920x1080/preview.png" alt="Clay rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
 
-**Install only this theme:** copy `ventoy/themes/versora-clay/` (plus its two smaller builds) and use [`single-theme/clay/ventoy.json`](single-theme/clay/ventoy.json). Steps are in [Install a single theme](#install-a-single-theme).
+**Install only this theme:** copy the `versora-clay-*` folders from `ventoy/themes/` and use [`single-theme/clay/ventoy.json`](single-theme/clay/ventoy.json). Steps are in [Install a single theme](#install-a-single-theme).
 
 ### Liquid glass
 
@@ -96,9 +96,9 @@ A macOS dark-appearance look: heavy blur, a bright rim light on the top edge, sy
 
 <p align="center"><img src="assets/mockups/laptop-liquid.png" alt="Liquid glass theme on a laptop" width="92%"></p>
 
-<p align="center"><img src="ventoy/themes/versora-liquid/preview.png" alt="Liquid glass rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
+<p align="center"><img src="ventoy/themes/versora-liquid-1920x1080/preview.png" alt="Liquid glass rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
 
-**Install only this theme:** copy `ventoy/themes/versora-liquid/` (plus its two smaller builds) and use [`single-theme/liquid/ventoy.json`](single-theme/liquid/ventoy.json). Steps are in [Install a single theme](#install-a-single-theme).
+**Install only this theme:** copy the `versora-liquid-*` folders from `ventoy/themes/` and use [`single-theme/liquid/ventoy.json`](single-theme/liquid/ventoy.json). Steps are in [Install a single theme](#install-a-single-theme).
 
 ### Fusion
 
@@ -106,9 +106,9 @@ Neomorphic keys and wells combined with sci-fi details: a cut-corner main panel,
 
 <p align="center"><img src="assets/mockups/laptop-fusion.png" alt="Fusion theme on a laptop" width="92%"></p>
 
-<p align="center"><img src="ventoy/themes/versora-fusion/preview.png" alt="Fusion rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
+<p align="center"><img src="ventoy/themes/versora-fusion-1920x1080/preview.png" alt="Fusion rendered in GRUB at 1920x1080" width="100%"><br><sub>Real GRUB render at 1920 x 1080 (sample entries and drive stats)</sub></p>
 
-**Install only this theme:** copy `ventoy/themes/versora-fusion/` (plus its two smaller builds) and use [`single-theme/fusion/ventoy.json`](single-theme/fusion/ventoy.json). Steps are in [Install a single theme](#install-a-single-theme).
+**Install only this theme:** copy the `versora-fusion-*` folders from `ventoy/themes/` and use [`single-theme/fusion/ventoy.json`](single-theme/fusion/ventoy.json). Steps are in [Install a single theme](#install-a-single-theme).
 
 ---
 
@@ -152,21 +152,8 @@ The same flow works in all six themes.
 ### Steps
 
 1. **Download** the latest release from the [Releases](https://github.com/hossain-shifat/Versora/releases/latest) page and unzip it.
-2. **Copy the theme folder** you like into the `ventoy/themes/` folder on your Ventoy USB. Create `themes` if it does not exist.
-3. **Edit `ventoy/ventoy.json`** on the USB and point it at the theme:
-
-```json
-{
-    "control": [
-        { "VTOY_DEFAULT_MENU_MODE": "1" }
-    ],
-    "theme": {
-        "file": "/ventoy/themes/versora-midnight/theme.txt",
-        "gfxmode": "1920x1080",
-        "display_mode": "GUI"
-    }
-}
-```
+2. **Copy the theme folders** you like (every size of a theme is a folder named `versora-<theme>-<size>`) and the `fonts` folder into the `ventoy/themes/` folder on your Ventoy USB. Create `themes` if it does not exist.
+3. **Use the matching config** from [`single-theme/`](single-theme) as `ventoy/ventoy.json` on the USB, or merge its `"theme"` and `"theme_legacy"` blocks into yours. It already lists the folders, the fonts and the screen-size rules, see [Install a single theme](#install-a-single-theme).
 
 4. **Organize your files.** Put operating systems and tools in separate folders:
 
@@ -175,12 +162,13 @@ USB drive
 ├── ventoy/
 │   ├── ventoy.json
 │   └── themes/
-│       ├── versora-midnight/
-│       ├── versora-graphite/
-│       ├── versora-verdant/
-│       ├── versora-clay/
-│       ├── versora-liquid/
-│       └── versora-fusion/
+│       ├── fonts/
+│       ├── versora-midnight-1920x1080/   (and the other sizes)
+│       ├── versora-graphite-1920x1080/
+│       ├── versora-verdant-1920x1080/
+│       ├── versora-clay-1920x1080/
+│       ├── versora-liquid-1920x1080/
+│       └── versora-fusion-1920x1080/
 ├── Operating Systems/
 │   ├── ubuntu-24.04-desktop-amd64.iso
 │   └── debian-12-netinst.iso
@@ -195,131 +183,116 @@ USB drive
 > Theme folder and file names above are examples. Use the names inside the release you downloaded. `"VTOY_DEFAULT_MENU_MODE": "1"` makes Ventoy start in tree view, which is how the folders are shown in the previews.
 
 > **Important**
-> Versora themes use their own GRUB fonts (`.pf2`). Ventoy only loads fonts listed in a `"fonts"` array inside the `theme` block, so the short example above also needs that array and the font files in `ventoy/themes/fonts/`. The ready-made files in [`single-theme/`](single-theme) and the sections below include it.
+> Versora themes use their own GRUB fonts (`.pf2`). Ventoy only loads fonts listed in a `"fonts"` array inside the `theme` block, so a config also needs that array and the font files in `ventoy/themes/fonts/`. The ready-made files in [`single-theme/`](single-theme) include it.
 
 ### Screen sizes and boot modes
 
-A GRUB theme is drawn at one fixed size, so every theme comes in **three builds**. Legacy BIOS video often cannot show 1920 x 1080; when the mode is missing GRUB falls back to plain text and no theme appears. That is why the default config gives legacy BIOS the smallest build.
+A GRUB theme is drawn at one fixed size, so every theme comes in **seven builds**: 800x600, 1024x768, 1280x720, 1366x768, 1600x900, 1920x1080 and 2560x1440 (4:3 and 16:10 screens get the 16:9 layout centred). The folder name ends with its size, for example `versora-fusion-1920x1080`.
 
-<div align="center">
+The ready configs use Ventoy's `resolution_fit` option ([official docs](https://www.ventoy.net/en/plugin_theme.html)): Ventoy lists every build in `file` and keeps only the ones whose **path contains the current resolution**. So the right build is used even if the screen cannot show the mode asked for in `gfxmode`, which happens on many legacy BIOS machines. By default UEFI asks for 1920x1080 and legacy BIOS asks for 1024x768.
 
-| Build | Folder name | Used by default for | Notes |
-|:---:|:---:|:---:|:---:|
-| 1920 x 1080 | `versora-<theme>` | UEFI | Full layout, the one shown in the previews |
-| 1280 x 720 | `versora-<theme>-1280x720` | manual choice | Smaller screens and VMs |
-| 1024 x 768 | `versora-<theme>-1024x768` | Legacy BIOS | Fits every BIOS; the 16:9 layout is centred with the background filling the rest |
+> **Important**
+> `ventoy_left` and `ventoy_top` must be **whole percents** (`"3%"`, `"97%"`). A decimal such as `"96.94%"` makes Ventoy's GRUB abort with `unaligned pointer` and you only see the plain text menu. The shipped configs are already correct.
+> `default_file` is **1-based** in Ventoy: `1` is the first file, `2` the second, and `0` means random.
 
-</div>
+### Install the default (Fusion)
 
-`gfxmode` in `ventoy.json` must match the build you point `file` at. The ready-made configs already do. If a theme does not appear, check that the JSON is valid, that the `file` path matches the folder on the USB, that every font in the list exists, and that the screen can show the mode. See Ventoy's official [theme plugin documentation](https://www.ventoy.net/en/plugin_theme.html) for every option.
-
-### Install all six themes
-
-This is the easiest way and lets you switch themes from the boot menu.
-
-1. Download the release (or clone the repository) and unzip it.
-2. Copy the contents of the repository's `ventoy/` folder into the `ventoy/` folder on the **first (big) partition of your USB**, not into the small VTOYEFI partition. The result must look like this:
+1. Copy the contents of the repository's `ventoy/` folder into the `ventoy/` folder on the **first (big) partition of your USB**, next to your `ISO` folder. Not inside `ISO`, and not into the small VTOYEFI partition.
 
 ```text
 USB drive (first partition)
-├── ISO/                         <- your images, any folder name works
+├── ISO/                         <- your images
 └── ventoy/
-    ├── ventoy.json
+    ├── ventoy.json              <- Fusion, all sizes, resolution_fit
     └── themes/
-        ├── fonts/                          <- all .pf2 fonts, shared by the themes
-        ├── versora-fusion/                 <- 1920x1080
-        ├── versora-fusion-1280x720/
-        ├── versora-fusion-1024x768/
-        ├── versora-midnight/ ...           <- same three folders for midnight,
-        └── ...                                graphite, verdant, clay and liquid
+        ├── fonts/                          <- the .pf2 fonts
+        ├── versora-fusion-1920x1080/
+        ├── versora-fusion-1280x720/ ...    <- every size of every theme
+        └── versora-clay-1024x768/ ...
 ```
 
-3. **Already have a `ventoy.json`?** Do not overwrite it. Copy only the `"theme"` and `"theme_legacy"` blocks from the repository's `ventoy/ventoy.json` into yours and keep your other sections (`control`, `menu_alias`, `auto_install` and so on). The folder name `ventoy` and the file name `ventoy.json` must be all lowercase.
-4. Boot the USB. The first theme in the list (Fusion) is used. Change `"default_file"` to pick another one: `0` Fusion, `1` Midnight, `2` Graphite, `3` Verdant, `4` Clay, `5` Liquid glass.
+2. **Already have a `ventoy.json`?** Do not overwrite it. Copy only the `"theme"` and `"theme_legacy"` blocks from the repository's `ventoy/ventoy.json` into yours and keep your other sections (`control`, `menu_alias`, `auto_install` and so on). The folder `ventoy` and the file `ventoy.json` must be all lowercase.
+3. Boot the USB.
 
 ### Install a single theme
 
-Use this when you want only one look and a smaller USB folder.
+Use this to pick another theme, or to keep the USB folder small.
 
-1. Copy the three folders of the theme, for example `versora-midnight`, `versora-midnight-1280x720` and `versora-midnight-1024x768` from `ventoy/themes/`, to `ventoy/themes/` on the USB. (Skip the two smaller ones if you only boot UEFI.)
-2. Copy that theme's fonts from `ventoy/themes/fonts/` to `ventoy/themes/fonts/` on the USB. They are the files that start with the theme's prefix:
+1. Copy that theme's folders from `ventoy/themes/` (`versora-<theme>-*`) to `ventoy/themes/` on the USB. Sizes you will never use can be left out, but then remove them from the config too.
+2. Copy that theme's fonts from `ventoy/themes/fonts/` to the same place on the USB. They are the files that start with the theme's prefix:
 
 <div align="center">
 
 | Theme | Folders | Font files start with | Ready-made config |
 |:---:|:---:|:---:|:---:|
-| Fusion | `versora-fusion` | `VSfus` | [`single-theme/fusion/ventoy.json`](single-theme/fusion/ventoy.json) |
-| Midnight | `versora-midnight` | `VSmid` | [`single-theme/midnight/ventoy.json`](single-theme/midnight/ventoy.json) |
-| Graphite | `versora-graphite` | `VSgra` | [`single-theme/graphite/ventoy.json`](single-theme/graphite/ventoy.json) |
-| Verdant | `versora-verdant` | `VSver` | [`single-theme/verdant/ventoy.json`](single-theme/verdant/ventoy.json) |
-| Clay | `versora-clay` | `VScla` | [`single-theme/clay/ventoy.json`](single-theme/clay/ventoy.json) |
-| Liquid glass | `versora-liquid` | `VSliq` | [`single-theme/liquid/ventoy.json`](single-theme/liquid/ventoy.json) |
+| Fusion | `versora-fusion-*` | `VSfus` | [`single-theme/fusion/ventoy.json`](single-theme/fusion/ventoy.json) |
+| Midnight | `versora-midnight-*` | `VSmid` | [`single-theme/midnight/ventoy.json`](single-theme/midnight/ventoy.json) |
+| Graphite | `versora-graphite-*` | `VSgra` | [`single-theme/graphite/ventoy.json`](single-theme/graphite/ventoy.json) |
+| Verdant | `versora-verdant-*` | `VSver` | [`single-theme/verdant/ventoy.json`](single-theme/verdant/ventoy.json) |
+| Clay | `versora-clay-*` | `VScla` | [`single-theme/clay/ventoy.json`](single-theme/clay/ventoy.json) |
+| Liquid glass | `versora-liquid-*` | `VSliq` | [`single-theme/liquid/ventoy.json`](single-theme/liquid/ventoy.json) |
 
 </div>
 
-3. Use that config as your `ventoy/ventoy.json`, or merge its two blocks into yours. Each theme folder also has `ventoy-1920x1080.json`, `ventoy-1280x720.json` and `ventoy-1024x768.json` if you want one fixed size for every boot mode. The file looks like this (shortened, the real one lists every font):
+3. Use that config as your `ventoy/ventoy.json`, or merge its two blocks into yours. Next to it you also find `ventoy-max.json` (`gfxmode` `max`: the biggest mode the screen offers) and `ventoy-fixed-1920x1080.json`, `-1280x720.json`, `-1024x768.json` (one size, no automatic choice, handy for testing). The file looks like this (shortened, the real one lists every build and font):
 
 ```json
 {
     "theme": {
-        "file": "/ventoy/themes/versora-midnight/theme.txt",
+        "file": [
+            "/ventoy/themes/versora-midnight-1920x1080/theme.txt",
+            "/ventoy/themes/versora-midnight-1600x900/theme.txt",
+            "..."
+        ],
+        "default_file": 0,
+        "resolution_fit": 1,
         "gfxmode": "1920x1080",
         "display_mode": "GUI",
-        "ventoy_left": "3.12%",
-        "ventoy_top": "96.94%",
+        "ventoy_left": "3%",
+        "ventoy_top": "97%",
         "ventoy_color": "#9aa6ba",
         "fonts": [
             "/ventoy/themes/fonts/VSmidrow-24.pf2",
             "..."
         ]
     },
-    "theme_legacy": {
-        "file": "/ventoy/themes/versora-midnight-1024x768/theme.txt",
-        "gfxmode": "1024x768",
-        "display_mode": "GUI",
-        "ventoy_left": "3.12%",
-        "ventoy_top": "85.16%",
-        "ventoy_color": "#9aa6ba",
-        "fonts": [
-            "/ventoy/themes/fonts/VSmidrow-19.pf2",
-            "..."
-        ]
-    }
+    "theme_legacy": { "...": "same list, with \"gfxmode\": \"1024x768\"" }
 }
 ```
 
 4. Boot the USB. If the menu looks like plain Ventoy, see [Troubleshooting](#-troubleshooting).
 
-### Switch themes from the menu
+### Use all six themes
 
-With more than one path in `"file"`, press **F5** in the Ventoy menu and choose **Theme Select** to change theme without editing any file. `"default_file"` decides which one starts first.
+[`single-theme/all-themes/ventoy.json`](single-theme/all-themes/ventoy.json) lists all six themes in three sizes. Ventoy picks a **random** theme on every boot. Press **F5** (Tools), then **Theme Select**, to switch. To always start with one theme, set `default_file` to the 1-based number of its file in the list and remove `resolution_fit`, or simply use that theme's own config. Copy all theme folders and all fonts for this.
 
 ---
 
 ## 🖥 BIOS and UEFI support
 
-The themes are ordinary GRUB themes (PNG images, `.pf2` fonts and a `theme.txt`). Ventoy lets you set a different theme per firmware with `theme` (default and UEFI), `theme_legacy`, `theme_uefi`, `theme_ia32`, `theme_aa64` and `theme_mips`. A block for one mode replaces `theme` for that mode, so repeat the `fonts` list inside it. Here is what has actually been checked:
+Ventoy lets you set a different theme per firmware with `theme` (default), `theme_legacy`, `theme_uefi`, `theme_ia32`, `theme_aa64` and `theme_mips` ([multi-mode docs](https://www.ventoy.net/en/plugin_dual_option.html)). A block for one mode replaces `theme` for that mode, so repeat the `fonts` list inside it. What has actually been checked:
 
 <div align="center">
 
 | Boot mode | Ventoy key | Status |
 |:---:|:---:|:---:|
-| Legacy BIOS (x86) | `theme_legacy` | Rendered in real GRUB under QEMU (BIOS) |
-| UEFI x64 | `theme` / `theme_uefi` | Rendered in Ventoy's own GRUB 2.04 (UEFI) and in plain GRUB under QEMU |
+| Legacy BIOS (x86) | `theme_legacy` | Genuine Ventoy 1.1.19 booted in QEMU (BIOS): theme shown |
+| UEFI x64 | `theme` / `theme_uefi` | Genuine Ventoy 1.1.19 booted in QEMU (UEFI): theme shown |
 | UEFI IA32 (32-bit) | `theme_ia32` | Not tested |
 | UEFI ARM64 | `theme_aa64` | Not tested |
 | UEFI MIPS64EL | `theme_mips` | Not tested |
 
 </div>
 
-The shipped config sends UEFI to the 1920 x 1080 build and legacy BIOS to the 1024 x 768 build. A machine that is not in the tested rows uses `theme`, so give it a build its screen can show (see `configs`/`single-theme` files). See Ventoy's [dual option documentation](https://www.ventoy.net/en/plugin_dual_option.html) for the full rules.
+These are emulator runs of a real Ventoy install (MBR layout), not real hardware, so confirm the result on your own machine.
 
 ---
 
 ## 🛠 Troubleshooting
 
-- **The menu is plain, no Versora UI.** Almost always the screen mode. Legacy BIOS often cannot show 1920 x 1080, so use the default config (legacy BIOS gets 1024 x 768), or use `ventoy-1024x768.json` for every boot mode. Also check that `ventoy/` and `ventoy.json` are lowercase, sit on the **first partition** (not in VTOYEFI), that the JSON is valid and that every file in `"fonts"` exists.
+- **The menu is plain text, no Versora UI.** First check `ventoy_left` and `ventoy_top`: they must be whole percents (see the note above). Then check that `ventoy/` and `ventoy.json` are lowercase and sit on the **first partition** (not in VTOYEFI), that the JSON is valid, that the `file` paths match the folders on the USB and that every file in `"fonts"` exists. You can also press **F7** to see whether the GUI mode is switched off.
 - **"ventoy_grub.cfg NOT exist" appears.** That is Ventoy's own message for the **F6** key (Ext menu). It only means you have no optional `ventoy/ventoy_grub.cfg`. It is not an error of the theme and can be ignored.
+- **The theme looks cropped or tiny.** The build does not match the resolution. Use a config with `resolution_fit` (the default) or `ventoy-max.json`.
 - **Menu names are the long file names.** Run `python tools/versora.py sync <USB drive>`, see [Clean OS names](#-clean-os-names-name-parser).
 - **Used / free numbers show `--`.** They are filled in by `sync`, GRUB cannot read the disk itself.
 
@@ -379,9 +352,8 @@ The files in `ventoy/themes/` are generated from `build/assets` by `build/build.
 
 ```bash
 pip install -r build/requirements.txt          # Pillow
-python build/build.py                                        # all six themes, 1920x1080
-python build/build.py --res 1280x720 --suffix=-1280x720      # smaller build (folder gets the suffix)
-python build/build.py --res 1024x768 --suffix=-1024x768
+python build/build.py                                        # all six themes, 1920x1080 (folders versora-<theme>-1920x1080)
+python build/build.py --res 1280x720                              # one size; the folder gets the suffix -1280x720
 python build/gen_config.py                                   # rewrite ventoy/ventoy.json and single-theme/
 ```
 

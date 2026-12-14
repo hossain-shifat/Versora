@@ -1,0 +1,22 @@
+{
+    "theme": {
+        "file": "/ventoy/themes/versora-liquid-1024x768/theme.txt",
+        "gfxmode": "1024x768",
+        "display_mode": "GUI",
+        "ventoy_left": "3%",
+        "ventoy_top": "97%",
+        "ventoy_color": "#b5b9cd",
+        "fonts": [
+            "/ventoy/themes/fonts/VSliqbtn-10.pf2",
+            "/ventoy/themes/fonts/VSliqcrumb-12.pf2",
+            "/ventoy/themes/fonts/VSliqkey-10.pf2",
+            "/ventoy/themes/fonts/VSliqmono-10.pf2",
+            "/ventoy/themes/fonts/VSliqmonob-10.pf2",
+            "/ventoy/themes/fonts/VSliqmonol-10.pf2",
+            "/ventoy/themes/fonts/VSliqring-10.pf2",
+            "/ventoy/themes/fonts/VSliqrow-13.pf2",
+            "/ventoy/themes/fonts/VSliqrowsel-13.pf2",
+            "/ventoy/themes/fonts/VSliqvalue-14.pf2"
+        ]
+    }
+}

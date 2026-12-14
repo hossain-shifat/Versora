@@ -1,0 +1,22 @@
+{
+    "theme": {
+        "file": "/ventoy/themes/versora-fusion-1280x720/theme.txt",
+        "gfxmode": "1280x720",
+        "display_mode": "GUI",
+        "ventoy_left": "3%",
+        "ventoy_top": "97%",
+        "ventoy_color": "#94a3b8",
+        "fonts": [
+            "/ventoy/themes/fonts/VSfusbtn-13.pf2",
+            "/ventoy/themes/fonts/VSfuscrumb-15.pf2",
+            "/ventoy/themes/fonts/VSfuskey-11.pf2",
+            "/ventoy/themes/fonts/VSfusmono-11.pf2",
+            "/ventoy/themes/fonts/VSfusmonob-11.pf2",
+            "/ventoy/themes/fonts/VSfusmonol-12.pf2",
+            "/ventoy/themes/fonts/VSfusring-11.pf2",
+            "/ventoy/themes/fonts/VSfusrow-16.pf2",
+            "/ventoy/themes/fonts/VSfusrowsel-16.pf2",
+            "/ventoy/themes/fonts/VSfusvalue-17.pf2"
+        ]
+    }
+}

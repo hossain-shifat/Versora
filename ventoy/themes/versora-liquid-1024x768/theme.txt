@@ -85,8 +85,7 @@ terminal-border: "14"
 + label { left = 422 top = 118 width = 90 height = 12 text = "@VTOY_GRUB2_MODE@" font = "VSliqmonob Bold 10" color = "#fbbf24" align = "center" }
 + label { left = 331 top = 118 width = 90 height = 12 text = "@VTOY_ISO_RAW@" font = "VSliqmonob Bold 10" color = "#fbbf24" align = "center" }
 + label { left = 240 top = 118 width = 90 height = 12 text = "@VTOY_MEM_DISK@" font = "VSliqmonob Bold 10" color = "#fbbf24" align = "center" }
-+ label { left = 549 top = 549 width = 240 height = 12 text = "Enter ▸ boot image" font = "VSliqmono Regular 10" color = "#b5b9cd" align = "right" }
-+ label { left = 246 top = 549 width = 344 height = 12 text = "@VTOY_HOTKEY_TIP@" font = "VSliqmono Regular 10" color = "#b5b9cd" align = "left" }
++ label { left = 240 top = 549 width = 552 height = 12 text = "@VTOY_HOTKEY_TIP@" font = "VSliqmono Regular 10" color = "#b5b9cd" align = "left" }
 + label { left = 285 top = 224 width = 96 height = 12 text = "NAME" font = "VSliqmono Regular 10" color = "#b5b9cd" align = "left" }
 + label { id = "vs_count" left = 714 top = 179 width = 70 height = 12 text = "images" font = "VSliqmonol Regular 10" color = "#488be0" align = "center" }
 + label { left = 327 top = 178 width = 240 height = 16 text = "Boot images" font = "VSliqcrumb Regular 12" color = "#ffffff" align = "left" }

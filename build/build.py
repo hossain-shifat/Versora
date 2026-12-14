@@ -421,8 +421,7 @@ def build_theme(ctx, theme, outroot):
     label(x0 + w_drive + w_sep + 2 * gap, 90, 300, 44, "Boot images", fonts["crumb"], ct)
     label(892, 97, 88, 29, "images", monol, ca, "center", "vs_count")  # replaced by sync with the real count
     label(356, 156, 120, 24, "NAME", mono, cm)
-    label(308, 554, 430, 40, "@VTOY_HOTKEY_TIP@", mono, cm)
-    label(686, 554, 300, 40, "Enter \u25b8 boot image", mono, cm, "right")
+    label(300, 554, 690, 40, "@VTOY_HOTKEY_TIP@", mono, cm)
 
     # Ventoy mode flags (empty unless active)
     for i, tag in enumerate(("@VTOY_MEM_DISK@", "@VTOY_ISO_RAW@", "@VTOY_GRUB2_MODE@", "@VTOY_WIMBOOT_MODE@", "@VTOY_ISO_UEFI_DRV@")):
@@ -526,8 +525,8 @@ def build_theme(ctx, theme, outroot):
     open(os.path.join(tdir, "theme.txt"), "w", encoding="utf-8").write("\n".join(out) + "\n")
     # where Ventoy should print its own version text (bottom-left strip) + resolution, for ventoy.json
     json.dump({"res": f"{ctx.w}x{ctx.h}",
-               "ventoy_left": f"{X(40, ts) * 100.0 / ctx.w:.2f}%",
-               "ventoy_top": f"{Y(698, ts) * 100.0 / ctx.h:.2f}%",
+               "ventoy_left": "3%",      # INTEGER percent only: Ventoy's GRUB aborts on values like "3.12%"
+               "ventoy_top": "97%",
                "ventoy_color": pal["muted"]}, open(os.path.join(tdir, "meta.json"), "w"), indent=1)
     return tdir
 
@@ -539,14 +538,14 @@ def main():
     ap.add_argument("--mkfont", default=shutil.which("grub-mkfont") or shutil.which("grub2-mkfont") or "grub-mkfont")
     ap.add_argument("--out", default=os.path.join(ROOT, "ventoy", "themes"))
     ap.add_argument("--res", default="1920x1080")
-    ap.add_argument("--suffix", default="", help="folder suffix, e.g. -1280x720")
+    ap.add_argument("--suffix", default="", help="folder suffix (default: -<res>, e.g. -1280x720)")
     ap.add_argument("--themes", default="fusion,midnight,graphite,verdant,clay,liquid")
     a = ap.parse_args()
     ctx = Ctx()
     ctx.assets, ctx.fonts, ctx.mkfont = a.assets, a.fonts, a.mkfont
     ctx.w, ctx.h = [int(v) for v in a.res.split("x")]
     ctx.ts = min(ctx.w / 1280.0, ctx.h / 720.0)
-    ctx.suffix = a.suffix
+    ctx.suffix = a.suffix or f"-{a.res}"     # every folder name carries its size: Ventoy resolution_fit matches AxB in the path
     OFF[0] = int(round((ctx.w - 1280 * ctx.ts) / 2))
     OFF[1] = int(round((ctx.h - 720 * ctx.ts) / 2))
     ctx.man = load_manifest(a.assets)

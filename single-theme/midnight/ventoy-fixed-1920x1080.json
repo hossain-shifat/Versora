@@ -1,0 +1,22 @@
+{
+    "theme": {
+        "file": "/ventoy/themes/versora-midnight-1920x1080/theme.txt",
+        "gfxmode": "1920x1080",
+        "display_mode": "GUI",
+        "ventoy_left": "3%",
+        "ventoy_top": "97%",
+        "ventoy_color": "#9aa6ba",
+        "fonts": [
+            "/ventoy/themes/fonts/VSmidbtn-20.pf2",
+            "/ventoy/themes/fonts/VSmidcrumb-22.pf2",
+            "/ventoy/themes/fonts/VSmidkey-16.pf2",
+            "/ventoy/themes/fonts/VSmidmono-16.pf2",
+            "/ventoy/themes/fonts/VSmidmonob-16.pf2",
+            "/ventoy/themes/fonts/VSmidmonol-18.pf2",
+            "/ventoy/themes/fonts/VSmidring-16.pf2",
+            "/ventoy/themes/fonts/VSmidrow-24.pf2",
+            "/ventoy/themes/fonts/VSmidrowsel-24.pf2",
+            "/ventoy/themes/fonts/VSmidvalue-26.pf2"
+        ]
+    }
+}
