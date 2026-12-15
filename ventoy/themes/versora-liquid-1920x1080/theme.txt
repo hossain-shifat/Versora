@@ -38,45 +38,45 @@ terminal-border: "27"
   scrollbar_frame = "sbframe_*.png"
   scrollbar_thumb = "sbthumb_*.png"
 }
-+ label { id = "vs_total_sub" left = 1728 top = 1008 width = 180 height = 20 text = " " font = "VSliqmono Regular 16" color = "#b5b9cd" align = "left" }
++ label { id = "vs_total_sub" left = 1728 top = 1008 width = 180 height = 20 text = "USB drive" font = "VSliqmono Regular 16" color = "#b5b9cd" align = "left" }
 + label { id = "vs_total_val" left = 1728 top = 972 width = 180 height = 33 text = "--" font = "VSliqvalue Bold 26" color = "#ffffff" align = "left" }
 + label { left = 1728 top = 948 width = 132 height = 20 text = "TOTAL" font = "VSliqmono Regular 16" color = "#b5b9cd" align = "left" }
 + label { id = "vs_total_pct" left = 1629 top = 978 width = 81 height = 20 text = "100%%" font = "VSliqring Bold 16" color = "#ffffff" align = "center" }
 + image { left = 1584 top = 903 file = "ring_total.png" }
 + image { left = 1584 top = 903 file = "ring_track.png" }
-+ label { id = "vs_free_sub" left = 1470 top = 1008 width = 180 height = 20 text = " " font = "VSliqmono Regular 16" color = "#b5b9cd" align = "left" }
++ label { id = "vs_free_sub" left = 1470 top = 1008 width = 180 height = 20 text = "run sync" font = "VSliqmono Regular 16" color = "#b5b9cd" align = "left" }
 + label { id = "vs_free_val" left = 1470 top = 972 width = 180 height = 33 text = "--" font = "VSliqvalue Bold 26" color = "#ffffff" align = "left" }
 + label { left = 1470 top = 948 width = 132 height = 20 text = "FREE" font = "VSliqmono Regular 16" color = "#b5b9cd" align = "left" }
 + label { id = "vs_free_pct" left = 1371 top = 978 width = 81 height = 20 text = "--%%" font = "VSliqring Bold 16" color = "#ffffff" align = "center" }
 + image { left = 1326 top = 903 file = "ring_free.png" }
 + image { left = 1326 top = 903 file = "ring_track.png" }
-+ label { id = "vs_used_sub" left = 1212 top = 1008 width = 180 height = 20 text = " " font = "VSliqmono Regular 16" color = "#b5b9cd" align = "left" }
++ label { id = "vs_used_sub" left = 1212 top = 1008 width = 180 height = 20 text = "run sync" font = "VSliqmono Regular 16" color = "#b5b9cd" align = "left" }
 + label { id = "vs_used_val" left = 1212 top = 972 width = 180 height = 33 text = "--" font = "VSliqvalue Bold 26" color = "#ffffff" align = "left" }
 + label { left = 1212 top = 948 width = 132 height = 20 text = "USED" font = "VSliqmono Regular 16" color = "#b5b9cd" align = "left" }
 + label { id = "vs_used_pct" left = 1113 top = 978 width = 81 height = 20 text = "--%%" font = "VSliqring Bold 16" color = "#ffffff" align = "center" }
 + image { left = 1068 top = 903 file = "ring_used.png" }
 + image { left = 1068 top = 903 file = "ring_track.png" }
-+ label { left = 978 top = 976 width = 51 height = 25 text = "Mode" font = "VSliqbtn Regular 20" color = "#ffffff" align = "left" }
-+ label { left = 905 top = 978 width = 60 height = 20 text = "F7" font = "VSliqkey Bold 16" color = "#488be0" align = "center" }
++ label { left = 969 top = 974 width = 60 height = 25 text = "Mode" font = "VSliqbtn Regular 19" color = "#ffffff" align = "left" }
++ label { left = 905 top = 978 width = 48 height = 20 text = "F7" font = "VSliqkey Bold 16" color = "#488be0" align = "center" }
 + image { left = 902 top = 966 file = "key5.png" }
 + image { left = 851 top = 914 file = "btn5.png" }
-+ label { left = 818 top = 976 width = 58 height = 25 text = "Tools" font = "VSliqbtn Regular 20" color = "#ffffff" align = "left" }
-+ label { left = 744 top = 978 width = 60 height = 20 text = "F5" font = "VSliqkey Bold 16" color = "#488be0" align = "center" }
++ label { left = 808 top = 974 width = 68 height = 25 text = "Tools" font = "VSliqbtn Regular 19" color = "#ffffff" align = "left" }
++ label { left = 744 top = 978 width = 48 height = 20 text = "F5" font = "VSliqkey Bold 16" color = "#488be0" align = "center" }
 + image { left = 741 top = 966 file = "key4.png" }
 + image { left = 690 top = 914 file = "btn4.png" }
-+ label { left = 648 top = 976 width = 68 height = 25 text = "Browse" font = "VSliqbtn Regular 20" color = "#ffffff" align = "left" }
-+ label { left = 575 top = 978 width = 60 height = 20 text = "F2" font = "VSliqkey Bold 16" color = "#488be0" align = "center" }
++ label { left = 639 top = 974 width = 77 height = 25 text = "Browse" font = "VSliqbtn Regular 19" color = "#ffffff" align = "left" }
++ label { left = 575 top = 978 width = 48 height = 20 text = "F2" font = "VSliqkey Bold 16" color = "#488be0" align = "center" }
 + image { left = 572 top = 966 file = "key3.png" }
 + image { left = 521 top = 914 file = "btn3.png" }
-+ label { left = 488 top = 976 width = 58 height = 25 text = "Back" font = "VSliqbtn Regular 20" color = "#ffffff" align = "left" }
++ label { left = 490 top = 974 width = 56 height = 25 text = "Back" font = "VSliqbtn Regular 19" color = "#ffffff" align = "left" }
 + label { left = 414 top = 978 width = 60 height = 20 text = "Esc" font = "VSliqkey Bold 16" color = "#488be0" align = "center" }
 + image { left = 411 top = 966 file = "key2.png" }
 + image { left = 360 top = 914 file = "btn2.png" }
-+ label { left = 326 top = 976 width = 60 height = 25 text = "Move" font = "VSliqbtn Regular 20" color = "#ffffff" align = "left" }
++ label { left = 328 top = 974 width = 58 height = 25 text = "Move" font = "VSliqbtn Regular 19" color = "#ffffff" align = "left" }
 + label { left = 252 top = 978 width = 60 height = 20 text = "↑ ↓" font = "VSliqkey Bold 16" color = "#488be0" align = "center" }
 + image { left = 249 top = 966 file = "key1.png" }
 + image { left = 198 top = 914 file = "btn1.png" }
-+ label { left = 170 top = 976 width = 54 height = 25 text = "Boot" font = "VSliqbtn Regular 20" color = "#ffffff" align = "left" }
++ label { left = 170 top = 974 width = 54 height = 25 text = "Boot" font = "VSliqbtn Regular 19" color = "#ffffff" align = "left" }
 + label { left = 72 top = 978 width = 80 height = 20 text = "Enter" font = "VSliqkey Bold 16" color = "#ffffff" align = "center" }
 + image { left = 69 top = 966 file = "key0.png" }
 + image { left = 18 top = 914 file = "btn0.png" }
@@ -91,7 +91,7 @@ terminal-border: "27"
 + label { left = 608 top = 154 width = 450 height = 27 text = "Boot images" font = "VSliqcrumb Regular 22" color = "#ffffff" align = "left" }
 + label { left = 587 top = 154 width = 15 height = 27 text = "›" font = "VSliqcrumb Regular 22" color = "#b5b9cd" align = "left" }
 + label { left = 519 top = 154 width = 62 height = 27 text = "Drive" font = "VSliqcrumb Regular 22" color = "#b5b9cd" align = "left" }
-+ label { left = 1617 top = 42 width = 177 height = 22 text = "Boot Menu" font = "VSliqmonol Regular 18" color = "#ffffff" align = "center" }
++ label { left = 1617 top = 42 width = 177 height = 22 text = "F6 · BIOS" font = "VSliqmonol Regular 18" color = "#ffffff" align = "center" }
 + label { left = 1480 top = 42 width = 120 height = 22 text = "Ventoy" font = "VSliqmonol Regular 18" color = "#ffffff" align = "center" }
 + label { left = 1394 top = 42 width = 66 height = 22 text = "Ready" font = "VSliqmonol Regular 18" color = "#ffffff" align = "left" }
 + label { left = 330 top = 44 width = 240 height = 20 text = "BOOT MANAGER" font = "VSliqmono Regular 16" color = "#b5b9cd" align = "left" }

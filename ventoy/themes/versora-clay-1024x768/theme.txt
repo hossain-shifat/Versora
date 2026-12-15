@@ -38,45 +38,45 @@ terminal-border: "14"
   scrollbar_frame = "sbframe_*.png"
   scrollbar_thumb = "sbthumb_*.png"
 }
-+ label { id = "vs_total_sub" left = 922 top = 633 width = 96 height = 12 text = " " font = "VSclamono Regular 10" color = "#645d85" align = "left" }
++ label { id = "vs_total_sub" left = 922 top = 633 width = 96 height = 12 text = "USB drive" font = "VSclamono Regular 10" color = "#645d85" align = "left" }
 + label { id = "vs_total_val" left = 922 top = 615 width = 96 height = 17 text = "--" font = "VSclavalue Bold 14" color = "#2b2540" align = "left" }
 + label { left = 922 top = 601 width = 70 height = 12 text = "TOTAL" font = "VSclamono Regular 10" color = "#645d85" align = "left" }
 + label { id = "vs_total_pct" left = 869 top = 617 width = 43 height = 12 text = "100%%" font = "VSclaring Bold 10" color = "#2b2540" align = "center" }
 + image { left = 854 top = 587 file = "ring_total.png" }
 + image { left = 854 top = 587 file = "ring_track.png" }
-+ label { id = "vs_free_sub" left = 784 top = 633 width = 96 height = 12 text = " " font = "VSclamono Regular 10" color = "#645d85" align = "left" }
++ label { id = "vs_free_sub" left = 784 top = 633 width = 96 height = 12 text = "run sync" font = "VSclamono Regular 10" color = "#645d85" align = "left" }
 + label { id = "vs_free_val" left = 784 top = 615 width = 96 height = 17 text = "--" font = "VSclavalue Bold 14" color = "#2b2540" align = "left" }
 + label { left = 784 top = 601 width = 70 height = 12 text = "FREE" font = "VSclamono Regular 10" color = "#645d85" align = "left" }
 + label { id = "vs_free_pct" left = 731 top = 617 width = 43 height = 12 text = "--%%" font = "VSclaring Bold 10" color = "#2b2540" align = "center" }
 + image { left = 717 top = 587 file = "ring_free.png" }
 + image { left = 717 top = 587 file = "ring_track.png" }
-+ label { id = "vs_used_sub" left = 646 top = 633 width = 96 height = 12 text = " " font = "VSclamono Regular 10" color = "#645d85" align = "left" }
++ label { id = "vs_used_sub" left = 646 top = 633 width = 96 height = 12 text = "run sync" font = "VSclamono Regular 10" color = "#645d85" align = "left" }
 + label { id = "vs_used_val" left = 646 top = 615 width = 96 height = 17 text = "--" font = "VSclavalue Bold 14" color = "#2b2540" align = "left" }
 + label { left = 646 top = 601 width = 70 height = 12 text = "USED" font = "VSclamono Regular 10" color = "#645d85" align = "left" }
 + label { id = "vs_used_pct" left = 594 top = 617 width = 43 height = 12 text = "--%%" font = "VSclaring Bold 10" color = "#2b2540" align = "center" }
 + image { left = 579 top = 587 file = "ring_used.png" }
 + image { left = 579 top = 587 file = "ring_track.png" }
-+ label { left = 522 top = 617 width = 27 height = 12 text = "Mode" font = "VSclabtn Regular 10" color = "#2b2540" align = "left" }
-+ label { left = 483 top = 617 width = 32 height = 12 text = "F7" font = "VSclakey Bold 10" color = "#6d4fec" align = "center" }
++ label { left = 517 top = 616 width = 32 height = 12 text = "Mode" font = "VSclabtn Regular 10" color = "#2b2540" align = "left" }
++ label { left = 483 top = 617 width = 26 height = 12 text = "F7" font = "VSclakey Bold 10" color = "#6d4fec" align = "center" }
 + image { left = 479 top = 610 file = "key5.png" }
 + image { left = 463 top = 593 file = "btn5.png" }
-+ label { left = 436 top = 617 width = 31 height = 12 text = "Tools" font = "VSclabtn Regular 10" color = "#2b2540" align = "left" }
-+ label { left = 397 top = 617 width = 32 height = 12 text = "F5" font = "VSclakey Bold 10" color = "#6d4fec" align = "center" }
++ label { left = 431 top = 616 width = 36 height = 12 text = "Tools" font = "VSclabtn Regular 10" color = "#2b2540" align = "left" }
++ label { left = 397 top = 617 width = 26 height = 12 text = "F5" font = "VSclakey Bold 10" color = "#6d4fec" align = "center" }
 + image { left = 394 top = 610 file = "key4.png" }
 + image { left = 378 top = 593 file = "btn4.png" }
-+ label { left = 346 top = 617 width = 36 height = 12 text = "Browse" font = "VSclabtn Regular 10" color = "#2b2540" align = "left" }
-+ label { left = 307 top = 617 width = 32 height = 12 text = "F2" font = "VSclakey Bold 10" color = "#6d4fec" align = "center" }
++ label { left = 341 top = 616 width = 41 height = 12 text = "Browse" font = "VSclabtn Regular 10" color = "#2b2540" align = "left" }
++ label { left = 307 top = 617 width = 26 height = 12 text = "F2" font = "VSclakey Bold 10" color = "#6d4fec" align = "center" }
 + image { left = 303 top = 610 file = "key3.png" }
 + image { left = 287 top = 593 file = "btn3.png" }
-+ label { left = 260 top = 617 width = 31 height = 12 text = "Back" font = "VSclabtn Regular 10" color = "#2b2540" align = "left" }
++ label { left = 261 top = 616 width = 30 height = 12 text = "Back" font = "VSclabtn Regular 10" color = "#2b2540" align = "left" }
 + label { left = 221 top = 617 width = 32 height = 12 text = "Esc" font = "VSclakey Bold 10" color = "#6d4fec" align = "center" }
 + image { left = 218 top = 610 file = "key2.png" }
 + image { left = 202 top = 593 file = "btn2.png" }
-+ label { left = 174 top = 617 width = 32 height = 12 text = "Move" font = "VSclabtn Regular 10" color = "#2b2540" align = "left" }
++ label { left = 175 top = 616 width = 31 height = 12 text = "Move" font = "VSclabtn Regular 10" color = "#2b2540" align = "left" }
 + label { left = 134 top = 617 width = 32 height = 12 text = "↑ ↓" font = "VSclakey Bold 10" color = "#6d4fec" align = "center" }
 + image { left = 131 top = 610 file = "key1.png" }
 + image { left = 115 top = 593 file = "btn1.png" }
-+ label { left = 90 top = 617 width = 29 height = 12 text = "Boot" font = "VSclabtn Regular 10" color = "#ffffff" align = "left" }
++ label { left = 90 top = 616 width = 29 height = 12 text = "Boot" font = "VSclabtn Regular 10" color = "#ffffff" align = "left" }
 + label { left = 38 top = 617 width = 42 height = 12 text = "Enter" font = "VSclakey Bold 10" color = "#ffffff" align = "center" }
 + image { left = 37 top = 611 file = "key0.png" }
 + image { left = 19 top = 593 file = "btn0.png" }
@@ -91,7 +91,7 @@ terminal-border: "14"
 + label { left = 322 top = 178 width = 240 height = 15 text = "Boot images" font = "VSclacrumb Regular 12" color = "#2b2540" align = "left" }
 + label { left = 312 top = 178 width = 6 height = 15 text = "›" font = "VSclacrumb Regular 12" color = "#645d85" align = "left" }
 + label { left = 277 top = 178 width = 32 height = 15 text = "Drive" font = "VSclacrumb Regular 12" color = "#645d85" align = "left" }
-+ label { left = 862 top = 118 width = 94 height = 12 text = "Boot Menu" font = "VSclamonol Regular 10" color = "#2b2540" align = "center" }
++ label { left = 862 top = 118 width = 94 height = 12 text = "F6 · BIOS" font = "VSclamonol Regular 10" color = "#2b2540" align = "center" }
 + label { left = 790 top = 118 width = 64 height = 12 text = "Ventoy" font = "VSclamonol Regular 10" color = "#2b2540" align = "center" }
 + label { left = 743 top = 118 width = 35 height = 12 text = "Ready" font = "VSclamonol Regular 10" color = "#2b2540" align = "left" }
 + label { left = 183 top = 119 width = 128 height = 12 text = "BOOT MANAGER" font = "VSclamono Regular 10" color = "#645d85" align = "left" }

@@ -181,7 +181,7 @@ def make_fonts(ctx, theme, outdir):
         "monol":    ("jbmono-500.ttf", 12),
         "ring":     ("jbmono-700.ttf", 11),
         "key":      ("jbmono-700.ttf", 11),
-        "btn":      (f"{pal['ui']}-600.ttf", 13),
+        "btn":      (f"{pal['ui']}-600.ttf", 12.4),
     }
     names = {}
     os.makedirs(outdir, exist_ok=True)
@@ -408,7 +408,7 @@ def build_theme(ctx, theme, outroot):
     label(sep_x + 13, 24, 160, 24, "BOOT MANAGER", mono, cm)
     label(902 + 27, 21, 44, 29, "Ready", monol, ct)
     label(987, 21, 80, 29, "Ventoy", monol, ct, "center")
-    label(1078, 21, 118, 29, "Boot Menu", monol, ct, "center")
+    label(1078, 21, 118, 29, "F6 \u00b7 BIOS", monol, ct, "center")     # F6 opens ventoy_grub.cfg: restart to BIOS / UEFI setup
 
     # ---- main box texts
     cf = fontfile(fonts["crumb"])
@@ -430,7 +430,7 @@ def build_theme(ctx, theme, outroot):
     # ---- control bar : buttons + keycaps (x / width measured from the design render)
     keys = [("Enter", "Boot", True), ("\u2191 \u2193", "Move", False), ("Esc", "Back", False),
             ("F2", "Browse", False), ("F5", "Tools", False), ("F7", "Mode", False)]
-    BTN = [(42, 109.3, 53, 12), (162, 97.3, 40, 9), (270, 96, 40, 9), (377.3, 102, 40, 9), (490, 96, 40, 9), (597.3, 91, 40, 9)]
+    BTN = [(42, 109.3, 53, 12), (162, 97.3, 40, 10.7), (270, 96, 40, 10.7), (377.3, 102, 32, 10.7), (490, 96, 32, 10.7), (597.3, 91, 32, 10.7)]
     for i, ((k, lab, primary), (bx, bw, kw, gp)) in enumerate(zip(keys, BTN)):
         nm = "button-primary" if primary else "button"
         plate = nm in man and "file" in man[nm]
@@ -438,7 +438,7 @@ def build_theme(ctx, theme, outroot):
             put_stretch(nm, f"btn{i}", bw, 40, x_design=bx, y_design=639)
         put_stretch("keycap-primary" if primary else "keycap", f"key{i}", kw, 26, x_design=bx + 6, y_design=646)
         label(bx + 6, 646, kw, 26, k, fonts["key"], pal["ink"] if primary else ca, "center")
-        label(bx + 6 + kw + gp, 639, bw - kw - gp - 8, 40, lab, fonts["btn"], (pal["ink"] if plate else ct) if primary else ct)
+        label(bx + 6 + kw + gp, 638, bw - kw - gp - 8, 40, lab, fonts["btn"], (pal["ink"] if plate else ct) if primary else ct)
 
     # ---- stat rings + text
     rings = {n: man.get(f"stat-ring-{n}") for n in ("used", "free", "total", "track")}
@@ -474,7 +474,7 @@ def build_theme(ctx, theme, outroot):
             label(cx, cy, 54, 54, "--%%" if n != "total" else "100%%", fonts["ring"], ct, "center", f"vs_{n}_pct")
             label(cx + 66, cy, 88, 14, title, mono, cm)
             label(cx + 66, cy + 15, 120, 24, "--", fonts["value"], ct, "left", f"vs_{n}_val")
-            label(cx + 66, cy + 41, 120, 12, " ", mono, cm, "left", f"vs_{n}_sub")
+            label(cx + 66, cy + 41, 120, 12, "run sync" if n != "total" else "USB drive", mono, cm, "left", f"vs_{n}_sub")
         ctx.statpos[theme] = {n: dict(ox=rings[n]["place"]["x"], oy=rings[n]["place"]["y"], m=rings[n]["design"]["margin"]) for n in ("used", "free", "total")}
 
     # ---- boot menu (must come last so it draws above static chrome)

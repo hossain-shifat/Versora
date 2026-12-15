@@ -3,17 +3,16 @@
 
   python build/gen_config.py
 
-Ventoy docs (plugin_theme): with several theme files in "file", default_file 0 and "resolution_fit": 1,
-Ventoy keeps only the themes whose PATH contains the current resolution ("1920x1080" ...). Every Versora
-folder name ends with its size, so the right build is picked even when the screen cannot show the
-resolution asked for in "gfxmode" (legacy BIOS often cannot show 1920x1080).
+Ventoy's F5 > Theme Select lists every path in "file". So the default configs list ONE build per theme
+(six entries, one per theme) and give each boot mode its own block:
+    "theme"        UEFI (and anything else):  the 1920x1080 builds, gfxmode 1920x1080
+    "theme_legacy" legacy BIOS:               the 1024x768 builds,  gfxmode 1024x768
+default_file is 1-based (1 = Fusion, 2 = Midnight ...; 0 would be random).
 
-* ventoy/ventoy.json          default config: Fusion, all sizes. Your other keys (control, menu_alias ...) are kept.
-* single-theme/<theme>/       ventoy.json            all sizes, UEFI asks 1920x1080, legacy BIOS asks 1024x768
-                              ventoy-max.json        all sizes, gfxmode "max" (biggest mode the screen offers)
-                              ventoy-fixed-<size>.json  one size, no automatic choice (for testing)
-* single-theme/all-themes/    all six themes, three sizes; Ventoy picks one theme at random on every boot,
-                              F5 > Theme Select switches. default_file is 1-based (1 = first file, 0 = random).
+* ventoy/ventoy.json            all six themes, the default config
+* single-theme/<theme>/         ventoy.json              this theme only (same two blocks)
+                                ventoy-auto-size.json    this theme, 7 sizes + "resolution_fit": 1 for odd screens
+                                ventoy-fixed-<size>.json one size for every boot mode (testing)
 
 IMPORTANT: ventoy_left / ventoy_top must be whole percents ("3%", "97%"). A decimal like "96.94%" makes
 Ventoy's GRUB abort ("unaligned pointer") and no theme is shown.
@@ -26,7 +25,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEMES = os.path.join(ROOT, "ventoy", "themes")
 ORDER = ["fusion", "midnight", "graphite", "verdant", "clay", "liquid"]
 RES = ["1920x1080", "1600x900", "1366x768", "1280x720", "1024x768", "800x600", "2560x1440"]
-ALL_THEMES_RES = ["1920x1080", "1280x720", "1024x768"]
 UEFI_MODE, LEGACY_MODE = "1920x1080", "1024x768"
 
 
@@ -47,8 +45,8 @@ def meta(theme, res):
     return m
 
 
-def block(themes, resolutions, gfxmode, color=None):
-    """one "theme" object: every (theme, resolution) build in `file`, resolution_fit picks by path"""
+def block(themes, resolutions, gfxmode, fit=False, color=None):
+    """one "theme" object listing every (theme, resolution) build"""
     files, fonts = [], []
     for t in themes:
         for r in resolutions:
@@ -58,9 +56,11 @@ def block(themes, resolutions, gfxmode, color=None):
                     fonts.append(f)
     m = meta(themes[0], resolutions[0])
     b = {"file": files if len(files) > 1 else files[0]}
-    if len(files) > 1:
-        b["default_file"] = 0          # 0 = random among the themes that fit (1-based index otherwise)
+    if fit:
+        b["default_file"] = 0          # 0 = random among the builds that fit the screen
         b["resolution_fit"] = 1
+    elif len(files) > 1:
+        b["default_file"] = 1          # 1-based: the first theme in the list
     b.update({"gfxmode": gfxmode, "display_mode": "GUI", "ventoy_left": m["ventoy_left"],
               "ventoy_top": m["ventoy_top"], "ventoy_color": color or m["ventoy_color"], "fonts": fonts})
     return b
@@ -73,8 +73,9 @@ def write(path, obj):
         f.write("\n")
 
 
-def pair(themes, resolutions, uefi=UEFI_MODE, legacy=LEGACY_MODE, color=None):
-    return {"theme": block(themes, resolutions, uefi, color), "theme_legacy": block(themes, resolutions, legacy, color)}
+def default_pair(themes, color=None):
+    return {"theme": block(themes, [UEFI_MODE], UEFI_MODE, color=color),
+            "theme_legacy": block(themes, [LEGACY_MODE], LEGACY_MODE, color=color)}
 
 
 def main():
@@ -82,7 +83,7 @@ def main():
     cfg = json.load(open(vj, encoding="utf-8")) if os.path.exists(vj) else {}
     for k in ("theme", "theme_legacy"):
         cfg.pop(k, None)
-    default = pair(["fusion"], RES)
+    default = default_pair(ORDER, "#8a94ad")
     out = {}
     for k, v in cfg.items():
         out[k] = v
@@ -95,13 +96,12 @@ def main():
 
     for t in ORDER:
         d = os.path.join(ROOT, "single-theme", t)
-        write(os.path.join(d, "ventoy.json"), pair([t], RES))
-        write(os.path.join(d, "ventoy-max.json"), pair([t], RES, "max", "max"))
+        write(os.path.join(d, "ventoy.json"), default_pair([t]))
+        write(os.path.join(d, "ventoy-auto-size.json"),
+              {"theme": block([t], RES, UEFI_MODE, fit=True), "theme_legacy": block([t], RES, LEGACY_MODE, fit=True)})
         for r in ("1920x1080", "1280x720", "1024x768"):
             write(os.path.join(d, f"ventoy-fixed-{r}.json"), {"theme": block([t], [r], r)})
         print("wrote single-theme/" + t)
-    write(os.path.join(ROOT, "single-theme", "all-themes", "ventoy.json"), pair(ORDER, ALL_THEMES_RES, color="#8a94ad"))
-    print("wrote single-theme/all-themes")
 
 
 if __name__ == "__main__":
