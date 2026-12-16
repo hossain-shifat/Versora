@@ -5,20 +5,20 @@ desktop-image: "background.jpg"
 desktop-color: "#101018"
 terminal-box: "dialog_*.png"
 terminal-left: "391"
-terminal-top: "285"
+terminal-top: "295"
 terminal-width: "372"
 terminal-height: "263"
 terminal-border: "14"
 
 + label {
   id = "__timeout__"
-  left = 295 top = 616 width = 563 height = 15
+  left = 295 top = 626 width = 563 height = 15
   text = "@TIMEOUT_NOTIFICATION_MIDDLE@"
   font = "VSfusmono Regular 10" color = "#38bdf8" align = "center"
 }
 + boot_menu {
   left = 307
-  top = 297
+  top = 307
   width = 542
   height = 271
   item_font = "VSfusrow Regular 12"
@@ -38,75 +38,75 @@ terminal-border: "14"
   scrollbar_frame = "sbframe_*.png"
   scrollbar_thumb = "sbthumb_*.png"
 }
-+ label { id = "vs_total_sub" left = 965 top = 666 width = 93 height = 12 text = "USB drive" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
-+ label { id = "vs_total_val" left = 965 top = 648 width = 93 height = 17 text = "--" font = "VSfusvalue Bold 13" color = "#f1f5f9" align = "left" }
-+ label { left = 965 top = 635 width = 68 height = 12 text = "TOTAL" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
-+ label { id = "vs_total_pct" left = 914 top = 651 width = 42 height = 12 text = "100%%" font = "VSfusmonob Bold 10" color = "#f1f5f9" align = "center" }
-+ image { left = 900 top = 622 file = "ring_total.png" }
-+ image { left = 900 top = 622 file = "ring_track.png" }
-+ image { left = 905 top = 628 file = "stat_card.png" }
-+ label { id = "vs_free_sub" left = 822 top = 666 width = 93 height = 12 text = "run sync" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
-+ label { id = "vs_free_val" left = 822 top = 648 width = 93 height = 17 text = "--" font = "VSfusvalue Bold 13" color = "#f1f5f9" align = "left" }
-+ label { left = 822 top = 635 width = 68 height = 12 text = "FREE" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
-+ label { id = "vs_free_pct" left = 771 top = 651 width = 42 height = 12 text = "--%%" font = "VSfusmonob Bold 10" color = "#f1f5f9" align = "center" }
-+ image { left = 757 top = 622 file = "ring_free.png" }
-+ image { left = 757 top = 622 file = "ring_track.png" }
-+ image { left = 762 top = 628 file = "stat_card.png" }
-+ label { id = "vs_used_sub" left = 680 top = 666 width = 93 height = 12 text = "run sync" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
-+ label { id = "vs_used_val" left = 680 top = 648 width = 93 height = 17 text = "--" font = "VSfusvalue Bold 13" color = "#f1f5f9" align = "left" }
-+ label { left = 680 top = 635 width = 68 height = 12 text = "USED" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
-+ label { id = "vs_used_pct" left = 629 top = 651 width = 42 height = 12 text = "--%%" font = "VSfusmonob Bold 10" color = "#f1f5f9" align = "center" }
-+ image { left = 615 top = 622 file = "ring_used.png" }
-+ image { left = 615 top = 622 file = "ring_track.png" }
-+ image { left = 620 top = 628 file = "stat_card.png" }
-+ label { left = 581 top = 656 width = 31 height = 12 text = "Mode" font = "VSfusbtn Regular 10" color = "#f1f5f9" align = "left" }
-+ label { left = 548 top = 657 width = 25 height = 12 text = "F7" font = "VSfusmonob Bold 10" color = "#38bdf8" align = "center" }
-+ image { left = 546 top = 651 file = "key5.png" }
-+ image { left = 529 top = 634 file = "btn5.png" }
-+ label { left = 498 top = 656 width = 35 height = 12 text = "Tools" font = "VSfusbtn Regular 10" color = "#f1f5f9" align = "left" }
-+ label { left = 465 top = 657 width = 25 height = 12 text = "F5" font = "VSfusmonob Bold 10" color = "#38bdf8" align = "center" }
-+ image { left = 463 top = 651 file = "key4.png" }
-+ image { left = 446 top = 634 file = "btn4.png" }
-+ label { left = 411 top = 656 width = 40 height = 12 text = "Browse" font = "VSfusbtn Regular 10" color = "#f1f5f9" align = "left" }
-+ label { left = 378 top = 657 width = 25 height = 12 text = "F2" font = "VSfusmonob Bold 10" color = "#38bdf8" align = "center" }
-+ image { left = 376 top = 651 file = "key3.png" }
-+ image { left = 359 top = 634 file = "btn3.png" }
-+ label { left = 334 top = 656 width = 29 height = 12 text = "Back" font = "VSfusbtn Regular 10" color = "#f1f5f9" align = "left" }
-+ label { left = 295 top = 657 width = 31 height = 12 text = "Esc" font = "VSfusmonob Bold 10" color = "#38bdf8" align = "center" }
-+ image { left = 293 top = 651 file = "key2.png" }
-+ image { left = 276 top = 634 file = "btn2.png" }
-+ label { left = 250 top = 656 width = 30 height = 12 text = "Move" font = "VSfusbtn Regular 10" color = "#f1f5f9" align = "left" }
-+ label { left = 211 top = 657 width = 31 height = 12 text = "↑ ↓" font = "VSfusmonob Bold 10" color = "#38bdf8" align = "center" }
-+ image { left = 209 top = 651 file = "key1.png" }
-+ image { left = 192 top = 634 file = "btn1.png" }
-+ label { left = 168 top = 656 width = 28 height = 12 text = "Boot" font = "VSfusbtn Regular 10" color = "#04141a" align = "left" }
-+ label { left = 118 top = 657 width = 41 height = 12 text = "Enter" font = "VSfusmonob Bold 10" color = "#04141a" align = "center" }
-+ image { left = 117 top = 651 file = "key0.png" }
-+ image { left = 100 top = 634 file = "btn0.png" }
-+ label { left = 666 top = 174 width = 87 height = 12 text = "@VTOY_ISO_UEFI_DRV@" font = "VSfusmonob Bold 10" color = "#fbbf24" align = "center" }
-+ label { left = 578 top = 174 width = 87 height = 12 text = "@VTOY_WIMBOOT_MODE@" font = "VSfusmonob Bold 10" color = "#fbbf24" align = "center" }
-+ label { left = 490 top = 174 width = 87 height = 12 text = "@VTOY_GRUB2_MODE@" font = "VSfusmonob Bold 10" color = "#fbbf24" align = "center" }
-+ label { left = 401 top = 174 width = 87 height = 12 text = "@VTOY_ISO_RAW@" font = "VSfusmonob Bold 10" color = "#fbbf24" align = "center" }
-+ label { left = 313 top = 174 width = 87 height = 12 text = "@VTOY_MEM_DISK@" font = "VSfusmonob Bold 10" color = "#fbbf24" align = "center" }
-+ label { left = 313 top = 591 width = 534 height = 12 text = "@VTOY_HOTKEY_TIP@" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
-+ label { left = 357 top = 277 width = 93 height = 12 text = "NAME" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
-+ label { id = "vs_count" left = 771 top = 233 width = 68 height = 12 text = "images" font = "VSfusmonol Regular 10" color = "#38bdf8" align = "center" }
-+ label { left = 395 top = 232 width = 232 height = 15 text = "Boot images" font = "VSfuscrumb Regular 12" color = "#f1f5f9" align = "left" }
-+ label { left = 384 top = 232 width = 8 height = 15 text = "›" font = "VSfuscrumb Regular 12" color = "#94a3b8" align = "left" }
-+ label { left = 349 top = 232 width = 32 height = 15 text = "Drive" font = "VSfuscrumb Regular 12" color = "#94a3b8" align = "left" }
-+ label { left = 915 top = 174 width = 91 height = 12 text = "F6 · BIOS" font = "VSfusmonol Regular 10" color = "#f1f5f9" align = "center" }
-+ label { left = 845 top = 174 width = 62 height = 12 text = "Ventoy" font = "VSfusmonol Regular 10" color = "#f1f5f9" align = "center" }
-+ label { left = 800 top = 174 width = 34 height = 12 text = "Ready" font = "VSfusmonol Regular 10" color = "#f1f5f9" align = "left" }
-+ label { left = 275 top = 175 width = 124 height = 12 text = "BOOT MANAGER" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
-+ label { left = 265 top = 175 width = 5 height = 12 text = "|" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
-+ image { left = 906 top = 160 file = "chip_ver.png" }
-+ image { left = 836 top = 160 file = "chip_mode.png" }
-+ image { left = 770 top = 160 file = "chip_ready.png" }
-+ image { left = 1005 top = 160 file = "theme-icon.png" }
-+ image { left = 109 top = 159 file = "brand-lockup.png" }
-+ image { left = 770 top = 227 file = "count-pill.png" }
-+ image { left = 312 top = 221 file = "path-bar.png" }
-+ image { left = 309 top = 274 file = "column-header.png" }
-+ image { left = 298 top = 582 file = "box-footer.png" }
-+ image { left = 298 top = 213 file = "box-header.png" }
-+ image { left = 295 top = 210 file = "main-box.png" }
++ label { id = "vs_total_sub" left = 965 top = 807 width = 93 height = 12 text = "USB drive" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
++ label { id = "vs_total_val" left = 965 top = 789 width = 93 height = 17 text = "--" font = "VSfusvalue Bold 13" color = "#f1f5f9" align = "left" }
++ label { left = 965 top = 776 width = 68 height = 12 text = "TOTAL" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
++ label { id = "vs_total_pct" left = 914 top = 792 width = 42 height = 12 text = "100%%" font = "VSfusmonob Bold 10" color = "#f1f5f9" align = "center" }
++ image { left = 900 top = 763 file = "ring_total.png" }
++ image { left = 900 top = 763 file = "ring_track.png" }
++ image { left = 905 top = 769 file = "stat_card.png" }
++ label { id = "vs_free_sub" left = 822 top = 807 width = 93 height = 12 text = "run sync" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
++ label { id = "vs_free_val" left = 822 top = 789 width = 93 height = 17 text = "--" font = "VSfusvalue Bold 13" color = "#f1f5f9" align = "left" }
++ label { left = 822 top = 776 width = 68 height = 12 text = "FREE" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
++ label { id = "vs_free_pct" left = 771 top = 792 width = 42 height = 12 text = "--%%" font = "VSfusmonob Bold 10" color = "#f1f5f9" align = "center" }
++ image { left = 757 top = 763 file = "ring_free.png" }
++ image { left = 757 top = 763 file = "ring_track.png" }
++ image { left = 762 top = 769 file = "stat_card.png" }
++ label { id = "vs_used_sub" left = 680 top = 807 width = 93 height = 12 text = "run sync" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
++ label { id = "vs_used_val" left = 680 top = 789 width = 93 height = 17 text = "--" font = "VSfusvalue Bold 13" color = "#f1f5f9" align = "left" }
++ label { left = 680 top = 776 width = 68 height = 12 text = "USED" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
++ label { id = "vs_used_pct" left = 629 top = 792 width = 42 height = 12 text = "--%%" font = "VSfusmonob Bold 10" color = "#f1f5f9" align = "center" }
++ image { left = 615 top = 763 file = "ring_used.png" }
++ image { left = 615 top = 763 file = "ring_track.png" }
++ image { left = 620 top = 769 file = "stat_card.png" }
++ label { left = 581 top = 797 width = 31 height = 12 text = "Mode" font = "VSfusbtn Regular 10" color = "#f1f5f9" align = "left" }
++ label { left = 548 top = 798 width = 25 height = 12 text = "F7" font = "VSfusmonob Bold 10" color = "#38bdf8" align = "center" }
++ image { left = 546 top = 792 file = "key5.png" }
++ image { left = 529 top = 775 file = "btn5.png" }
++ label { left = 498 top = 797 width = 35 height = 12 text = "Tools" font = "VSfusbtn Regular 10" color = "#f1f5f9" align = "left" }
++ label { left = 465 top = 798 width = 25 height = 12 text = "F5" font = "VSfusmonob Bold 10" color = "#38bdf8" align = "center" }
++ image { left = 463 top = 792 file = "key4.png" }
++ image { left = 446 top = 775 file = "btn4.png" }
++ label { left = 411 top = 797 width = 40 height = 12 text = "Browse" font = "VSfusbtn Regular 10" color = "#f1f5f9" align = "left" }
++ label { left = 378 top = 798 width = 25 height = 12 text = "F2" font = "VSfusmonob Bold 10" color = "#38bdf8" align = "center" }
++ image { left = 376 top = 792 file = "key3.png" }
++ image { left = 359 top = 775 file = "btn3.png" }
++ label { left = 334 top = 797 width = 29 height = 12 text = "Back" font = "VSfusbtn Regular 10" color = "#f1f5f9" align = "left" }
++ label { left = 295 top = 798 width = 31 height = 12 text = "Esc" font = "VSfusmonob Bold 10" color = "#38bdf8" align = "center" }
++ image { left = 293 top = 792 file = "key2.png" }
++ image { left = 276 top = 775 file = "btn2.png" }
++ label { left = 250 top = 797 width = 30 height = 12 text = "Move" font = "VSfusbtn Regular 10" color = "#f1f5f9" align = "left" }
++ label { left = 211 top = 798 width = 31 height = 12 text = "↑ ↓" font = "VSfusmonob Bold 10" color = "#38bdf8" align = "center" }
++ image { left = 209 top = 792 file = "key1.png" }
++ image { left = 192 top = 775 file = "btn1.png" }
++ label { left = 168 top = 797 width = 28 height = 12 text = "Boot" font = "VSfusbtn Regular 10" color = "#04141a" align = "left" }
++ label { left = 118 top = 798 width = 41 height = 12 text = "Enter" font = "VSfusmonob Bold 10" color = "#04141a" align = "center" }
++ image { left = 117 top = 792 file = "key0.png" }
++ image { left = 100 top = 775 file = "btn0.png" }
++ label { left = 666 top = 51 width = 87 height = 12 text = "@VTOY_ISO_UEFI_DRV@" font = "VSfusmonob Bold 10" color = "#fbbf24" align = "center" }
++ label { left = 578 top = 51 width = 87 height = 12 text = "@VTOY_WIMBOOT_MODE@" font = "VSfusmonob Bold 10" color = "#fbbf24" align = "center" }
++ label { left = 490 top = 51 width = 87 height = 12 text = "@VTOY_GRUB2_MODE@" font = "VSfusmonob Bold 10" color = "#fbbf24" align = "center" }
++ label { left = 401 top = 51 width = 87 height = 12 text = "@VTOY_ISO_RAW@" font = "VSfusmonob Bold 10" color = "#fbbf24" align = "center" }
++ label { left = 313 top = 51 width = 87 height = 12 text = "@VTOY_MEM_DISK@" font = "VSfusmonob Bold 10" color = "#fbbf24" align = "center" }
++ label { left = 313 top = 601 width = 534 height = 12 text = "@VTOY_HOTKEY_TIP@" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
++ label { left = 357 top = 287 width = 93 height = 12 text = "NAME" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
++ label { id = "vs_count" left = 771 top = 243 width = 68 height = 12 text = "images" font = "VSfusmonol Regular 10" color = "#38bdf8" align = "center" }
++ label { left = 395 top = 242 width = 232 height = 15 text = "Boot images" font = "VSfuscrumb Regular 12" color = "#f1f5f9" align = "left" }
++ label { left = 384 top = 242 width = 8 height = 15 text = "›" font = "VSfuscrumb Regular 12" color = "#94a3b8" align = "left" }
++ label { left = 349 top = 242 width = 32 height = 15 text = "Drive" font = "VSfuscrumb Regular 12" color = "#94a3b8" align = "left" }
++ label { left = 915 top = 51 width = 91 height = 12 text = "F6 · BIOS" font = "VSfusmonol Regular 10" color = "#f1f5f9" align = "center" }
++ label { left = 845 top = 51 width = 62 height = 12 text = "Ventoy" font = "VSfusmonol Regular 10" color = "#f1f5f9" align = "center" }
++ label { left = 800 top = 51 width = 34 height = 12 text = "Ready" font = "VSfusmonol Regular 10" color = "#f1f5f9" align = "left" }
++ label { left = 275 top = 52 width = 124 height = 12 text = "BOOT MANAGER" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
++ label { left = 265 top = 52 width = 5 height = 12 text = "|" font = "VSfusmono Regular 10" color = "#94a3b8" align = "left" }
++ image { left = 906 top = 37 file = "chip_ver.png" }
++ image { left = 836 top = 37 file = "chip_mode.png" }
++ image { left = 770 top = 37 file = "chip_ready.png" }
++ image { left = 1005 top = 37 file = "theme-icon.png" }
++ image { left = 109 top = 36 file = "brand-lockup.png" }
++ image { left = 770 top = 237 file = "count-pill.png" }
++ image { left = 312 top = 231 file = "path-bar.png" }
++ image { left = 309 top = 284 file = "column-header.png" }
++ image { left = 298 top = 592 file = "box-footer.png" }
++ image { left = 298 top = 223 file = "box-header.png" }
++ image { left = 295 top = 220 file = "main-box.png" }

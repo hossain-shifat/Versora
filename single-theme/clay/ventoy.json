@@ -99,7 +99,7 @@
             "/ventoy/themes/fonts/VSclacrumb-10.pf2",
             "/ventoy/themes/fonts/VSclarow-10.pf2",
             "/ventoy/themes/fonts/VSclarowsel-10.pf2",
-            "/ventoy/themes/fonts/VSclavalue-11.pf2"
+            "/ventoy/themes/fonts/VSclavalue-10.pf2"
         ]
     },
     "theme_legacy": {
@@ -202,7 +202,7 @@
             "/ventoy/themes/fonts/VSclacrumb-10.pf2",
             "/ventoy/themes/fonts/VSclarow-10.pf2",
             "/ventoy/themes/fonts/VSclarowsel-10.pf2",
-            "/ventoy/themes/fonts/VSclavalue-11.pf2"
+            "/ventoy/themes/fonts/VSclavalue-10.pf2"
         ]
     }
 }

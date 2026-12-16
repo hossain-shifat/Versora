@@ -107,7 +107,7 @@
             "/ventoy/themes/fonts/VSfuscrumb-10.pf2",
             "/ventoy/themes/fonts/VSfusrow-10.pf2",
             "/ventoy/themes/fonts/VSfusrowsel-10.pf2",
-            "/ventoy/themes/fonts/VSfusvalue-11.pf2"
+            "/ventoy/themes/fonts/VSfusvalue-10.pf2"
         ]
     },
     "theme_legacy": {
@@ -210,7 +210,7 @@
             "/ventoy/themes/fonts/VSfuscrumb-10.pf2",
             "/ventoy/themes/fonts/VSfusrow-10.pf2",
             "/ventoy/themes/fonts/VSfusrowsel-10.pf2",
-            "/ventoy/themes/fonts/VSfusvalue-11.pf2"
+            "/ventoy/themes/fonts/VSfusvalue-10.pf2"
         ]
     },
     "menu_class": [
