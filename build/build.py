@@ -179,8 +179,6 @@ def make_fonts(ctx, theme, outdir):
         "mono":     ("jbmono-400.ttf", 11),
         "monob":    ("jbmono-700.ttf", 11),
         "monol":    ("jbmono-500.ttf", 12),
-        "ring":     ("jbmono-700.ttf", 11),
-        "key":      ("jbmono-700.ttf", 11),
         "btn":      (f"{pal['ui']}-600.ttf", 12.4),
     }
     names = {}
@@ -437,7 +435,7 @@ def build_theme(ctx, theme, outroot):
         if plate:
             put_stretch(nm, f"btn{i}", bw, 40, x_design=bx, y_design=639)
         put_stretch("keycap-primary" if primary else "keycap", f"key{i}", kw, 26, x_design=bx + 6, y_design=646)
-        label(bx + 6, 646, kw, 26, k, fonts["key"], pal["ink"] if primary else ca, "center")
+        label(bx + 6, 646, kw, 26, k, fonts["monob"], pal["ink"] if primary else ca, "center")
         label(bx + 6 + kw + gp, 638, bw - kw - gp - 8, 40, lab, fonts["btn"], (pal["ink"] if plate else ct) if primary else ct)
 
     # ---- stat rings + text
@@ -471,7 +469,7 @@ def build_theme(ctx, theme, outroot):
             if n != "track":
                 P(f'+ image {{ left = {X(ox, ts)} top = {Y(oy, ts)} file = "ring_{n}.png" }}')
             cx, cy = ox + m, oy + m
-            label(cx, cy, 54, 54, "--%%" if n != "total" else "100%%", fonts["ring"], ct, "center", f"vs_{n}_pct")
+            label(cx, cy, 54, 54, "--%%" if n != "total" else "100%%", fonts["monob"], ct, "center", f"vs_{n}_pct")
             label(cx + 66, cy, 88, 14, title, mono, cm)
             label(cx + 66, cy + 15, 120, 24, "--", fonts["value"], ct, "left", f"vs_{n}_val")
             label(cx + 66, cy + 41, 120, 12, "run sync" if n != "total" else "USB drive", mono, cm, "left", f"vs_{n}_sub")

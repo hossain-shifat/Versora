@@ -4,6 +4,10 @@
   python versora.py names  <file-or-folder> [...]   preview parsed names
   python versora.py sync   <USB drive root>         parse names -> ventoy.json menu_alias,
                                                     update disk stats / image count in themes
+  python versora.py theme  <name|all> <USB drive>   write the theme config: fusion, midnight, graphite, verdant,
+                                                    clay, liquid or all (a random one per boot). The size is
+                                                    picked automatically from the screen (resolution_fit).
+                                                    --sizes 1440x900,1920x1080 limits the sizes that are listed.
   python versora.py selftest                        run parser tests
 
 Options for sync: --dry-run  --order "name edition version"|"name version edition"
@@ -406,14 +410,98 @@ def sync(root, a):
     print("done. backup:", jf + ".bak")
 
 
+# ------------------------------------------------------------------ theme config (auto size)
+THEME_ORDER = ["fusion", "midnight", "graphite", "verdant", "clay", "liquid"]
+
+
+def _area(res):
+    w, h = res.split("x")
+    return int(w) * int(h)
+
+
+def scan_themes(troot):
+    """{theme: {size: folder}} for folders named versora-<theme>-<WxH>[-v<version>]"""
+    out = {}
+    for d in sorted(os.listdir(troot)) if os.path.isdir(troot) else []:
+        m = re.fullmatch(r"versora-([a-z]+)-(\d+x\d+)(?:-v[\d.]+)?", d)
+        if m and os.path.exists(os.path.join(troot, d, "theme.txt")):
+            out.setdefault(m.group(1), {})[m.group(2)] = d
+    return out
+
+
+def theme_fonts(troot, folder):
+    txt = open(os.path.join(troot, folder, "theme.txt"), encoding="utf-8").read()
+    return [f"/ventoy/themes/fonts/{n}-{sz}.pf2" for n, sz in sorted(set(re.findall(r'"(VS\w+) \w+ (\d+)"', txt)))]
+
+
+def make_theme_blocks(troot, names, sizes=None):
+    found = scan_themes(troot)
+    names = [n for n in THEME_ORDER if n in found] if names == ["all"] else names
+    files, fonts, metas = [], [], []
+    for n in names:
+        if n not in found:
+            sys.exit(f"theme '{n}' not found in {troot} (have: {', '.join(sorted(found)) or 'none'})")
+        for res in sorted(found[n], key=_area, reverse=True):
+            if sizes and res not in sizes:
+                continue
+            d = found[n][res]
+            files.append((res, f"/ventoy/themes/{d}/theme.txt"))
+            for f in theme_fonts(troot, d):
+                if f not in fonts:
+                    fonts.append(f)
+            mj = os.path.join(troot, d, "meta.json")
+            if os.path.exists(mj):
+                metas.append(json.load(open(mj)))
+    if not files:
+        sys.exit("no theme builds matched; check --sizes")
+    meta = metas[0] if metas else {"ventoy_left": "3%", "ventoy_top": "97%", "ventoy_color": "#94a3b8"}
+    avail = {r for r, _ in files}
+
+    def mode(preferred):
+        return preferred if preferred in avail else max(avail, key=_area) if preferred == "1920x1080" else min(avail, key=_area)
+
+    def blk(gfx):
+        b = {"file": [f for _, f in files]}
+        if len(files) > 1:
+            b.update({"default_file": 0, "resolution_fit": 1})
+        b.update({"gfxmode": gfx, "display_mode": "GUI", "ventoy_left": meta["ventoy_left"], "ventoy_top": meta["ventoy_top"],
+                  "ventoy_color": meta["ventoy_color"], "fonts": fonts})
+        if len(files) == 1:
+            b["file"] = b["file"][0]
+        return b
+
+    return {"theme": blk(mode("1920x1080")), "theme_legacy": blk(mode("1024x768"))}, files
+
+
+def set_theme(root, name, sizes, dry):
+    vdir = os.path.join(root, "ventoy")
+    if not os.path.isdir(vdir):
+        sys.exit(f"no 'ventoy' folder in {root}")
+    names = ["all"] if name == "all" else [name]
+    blocks, files = make_theme_blocks(os.path.join(vdir, "themes"), names, sizes)
+    jf = os.path.join(vdir, "ventoy.json")
+    cfg = json.load(open(jf, encoding="utf-8")) if os.path.exists(jf) else {}
+    cfg.update(blocks)
+    print(f"theme: {name}  |  {len(files)} builds, {len(blocks['theme']['fonts'])} fonts")
+    print("sizes:", ", ".join(dict.fromkeys(r for r, _ in files)))
+    if dry:
+        print("dry run: nothing written")
+        return
+    if os.path.exists(jf):
+        shutil.copy(jf, jf + ".bak")
+    json.dump(cfg, open(jf, "w", encoding="utf-8"), indent=4, ensure_ascii=False)
+    print("written:", jf, "(backup: ventoy.json.bak)")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["names", "sync", "selftest"])
+    ap.add_argument("cmd", choices=["names", "sync", "theme", "selftest"])
     ap.add_argument("paths", nargs="*")
     ap.add_argument("--order", default="name edition version")
     ap.add_argument("--size", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--theme")
+    ap.add_argument("--sizes", help="theme command: only these sizes, e.g. 1440x900,1920x1080")
     a = ap.parse_args()
     if a.cmd == "selftest":
         sys.exit(1 if selftest() else 0)
@@ -422,6 +510,11 @@ def main():
             files = [p] if os.path.isfile(p) or not os.path.isdir(p) else [x for x, _ in scan_images(p)]
             for f in files:
                 print(f"{os.path.basename(f)}  ->  {parse_name(f, a.order)}")
+        return
+    if a.cmd == "theme":
+        if len(a.paths) != 2:
+            sys.exit("usage: versora.py theme <fusion|midnight|graphite|verdant|clay|liquid|all> <USB drive>")
+        set_theme(a.paths[1], a.paths[0].lower(), set(a.sizes.split(",")) if a.sizes else None, a.dry_run)
         return
     if len(a.paths) != 1:
         sys.exit("sync needs one argument: the USB drive root, e.g. E:\\")

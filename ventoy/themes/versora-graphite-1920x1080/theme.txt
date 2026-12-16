@@ -41,43 +41,43 @@ terminal-border: "27"
 + label { id = "vs_total_sub" left = 1728 top = 1008 width = 180 height = 20 text = "USB drive" font = "VSgramono Regular 16" color = "#aba7bc" align = "left" }
 + label { id = "vs_total_val" left = 1728 top = 974 width = 180 height = 30 text = "--" font = "VSgravalue Bold 26" color = "#eeebf7" align = "left" }
 + label { left = 1728 top = 948 width = 132 height = 20 text = "TOTAL" font = "VSgramono Regular 16" color = "#aba7bc" align = "left" }
-+ label { id = "vs_total_pct" left = 1629 top = 978 width = 81 height = 20 text = "100%%" font = "VSgraring Bold 16" color = "#eeebf7" align = "center" }
++ label { id = "vs_total_pct" left = 1629 top = 978 width = 81 height = 20 text = "100%%" font = "VSgramonob Bold 16" color = "#eeebf7" align = "center" }
 + image { left = 1602 top = 921 file = "ring_total.png" }
 + image { left = 1602 top = 921 file = "ring_track.png" }
 + label { id = "vs_free_sub" left = 1470 top = 1008 width = 180 height = 20 text = "run sync" font = "VSgramono Regular 16" color = "#aba7bc" align = "left" }
 + label { id = "vs_free_val" left = 1470 top = 974 width = 180 height = 30 text = "--" font = "VSgravalue Bold 26" color = "#eeebf7" align = "left" }
 + label { left = 1470 top = 948 width = 132 height = 20 text = "FREE" font = "VSgramono Regular 16" color = "#aba7bc" align = "left" }
-+ label { id = "vs_free_pct" left = 1371 top = 978 width = 81 height = 20 text = "--%%" font = "VSgraring Bold 16" color = "#eeebf7" align = "center" }
++ label { id = "vs_free_pct" left = 1371 top = 978 width = 81 height = 20 text = "--%%" font = "VSgramonob Bold 16" color = "#eeebf7" align = "center" }
 + image { left = 1344 top = 921 file = "ring_free.png" }
 + image { left = 1344 top = 921 file = "ring_track.png" }
 + label { id = "vs_used_sub" left = 1212 top = 1008 width = 180 height = 20 text = "run sync" font = "VSgramono Regular 16" color = "#aba7bc" align = "left" }
 + label { id = "vs_used_val" left = 1212 top = 974 width = 180 height = 30 text = "--" font = "VSgravalue Bold 26" color = "#eeebf7" align = "left" }
 + label { left = 1212 top = 948 width = 132 height = 20 text = "USED" font = "VSgramono Regular 16" color = "#aba7bc" align = "left" }
-+ label { id = "vs_used_pct" left = 1113 top = 978 width = 81 height = 20 text = "--%%" font = "VSgraring Bold 16" color = "#eeebf7" align = "center" }
++ label { id = "vs_used_pct" left = 1113 top = 978 width = 81 height = 20 text = "--%%" font = "VSgramonob Bold 16" color = "#eeebf7" align = "center" }
 + image { left = 1086 top = 921 file = "ring_used.png" }
 + image { left = 1086 top = 921 file = "ring_track.png" }
 + label { left = 969 top = 975 width = 60 height = 24 text = "Mode" font = "VSgrabtn Regular 19" color = "#eeebf7" align = "left" }
-+ label { left = 905 top = 978 width = 48 height = 20 text = "F7" font = "VSgrakey Bold 16" color = "#a78bfa" align = "center" }
++ label { left = 905 top = 978 width = 48 height = 20 text = "F7" font = "VSgramonob Bold 16" color = "#a78bfa" align = "center" }
 + image { left = 896 top = 960 file = "key5.png" }
 + image { left = 869 top = 932 file = "btn5.png" }
 + label { left = 808 top = 975 width = 68 height = 24 text = "Tools" font = "VSgrabtn Regular 19" color = "#eeebf7" align = "left" }
-+ label { left = 744 top = 978 width = 48 height = 20 text = "F5" font = "VSgrakey Bold 16" color = "#a78bfa" align = "center" }
++ label { left = 744 top = 978 width = 48 height = 20 text = "F5" font = "VSgramonob Bold 16" color = "#a78bfa" align = "center" }
 + image { left = 735 top = 960 file = "key4.png" }
 + image { left = 708 top = 932 file = "btn4.png" }
 + label { left = 639 top = 975 width = 77 height = 24 text = "Browse" font = "VSgrabtn Regular 19" color = "#eeebf7" align = "left" }
-+ label { left = 575 top = 978 width = 48 height = 20 text = "F2" font = "VSgrakey Bold 16" color = "#a78bfa" align = "center" }
++ label { left = 575 top = 978 width = 48 height = 20 text = "F2" font = "VSgramonob Bold 16" color = "#a78bfa" align = "center" }
 + image { left = 566 top = 960 file = "key3.png" }
 + image { left = 539 top = 932 file = "btn3.png" }
 + label { left = 490 top = 975 width = 56 height = 24 text = "Back" font = "VSgrabtn Regular 19" color = "#eeebf7" align = "left" }
-+ label { left = 414 top = 978 width = 60 height = 20 text = "Esc" font = "VSgrakey Bold 16" color = "#a78bfa" align = "center" }
++ label { left = 414 top = 978 width = 60 height = 20 text = "Esc" font = "VSgramonob Bold 16" color = "#a78bfa" align = "center" }
 + image { left = 405 top = 960 file = "key2.png" }
 + image { left = 378 top = 932 file = "btn2.png" }
 + label { left = 328 top = 975 width = 58 height = 24 text = "Move" font = "VSgrabtn Regular 19" color = "#eeebf7" align = "left" }
-+ label { left = 252 top = 978 width = 60 height = 20 text = "↑ ↓" font = "VSgrakey Bold 16" color = "#a78bfa" align = "center" }
++ label { left = 252 top = 978 width = 60 height = 20 text = "↑ ↓" font = "VSgramonob Bold 16" color = "#a78bfa" align = "center" }
 + image { left = 243 top = 960 file = "key1.png" }
 + image { left = 216 top = 932 file = "btn1.png" }
 + label { left = 170 top = 975 width = 54 height = 24 text = "Boot" font = "VSgrabtn Regular 19" color = "#140f24" align = "left" }
-+ label { left = 72 top = 978 width = 80 height = 20 text = "Enter" font = "VSgrakey Bold 16" color = "#140f24" align = "center" }
++ label { left = 72 top = 978 width = 80 height = 20 text = "Enter" font = "VSgramonob Bold 16" color = "#140f24" align = "center" }
 + image { left = 69 top = 966 file = "key0.png" }
 + image { left = 36 top = 932 file = "btn0.png" }
 + label { left = 1134 top = 43 width = 168 height = 20 text = "@VTOY_ISO_UEFI_DRV@" font = "VSgramonob Bold 16" color = "#fbbf24" align = "center" }

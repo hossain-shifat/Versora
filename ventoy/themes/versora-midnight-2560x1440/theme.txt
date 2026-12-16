@@ -41,38 +41,38 @@ terminal-border: "36"
 + label { id = "vs_total_sub" left = 2304 top = 1344 width = 240 height = 27 text = "USB drive" font = "VSmidmono Regular 22" color = "#9aa6ba" align = "left" }
 + label { id = "vs_total_val" left = 2304 top = 1298 width = 240 height = 39 text = "--" font = "VSmidvalue Bold 34" color = "#e8ecf4" align = "left" }
 + label { left = 2304 top = 1264 width = 176 height = 27 text = "TOTAL" font = "VSmidmono Regular 22" color = "#9aa6ba" align = "left" }
-+ label { id = "vs_total_pct" left = 2172 top = 1304 width = 108 height = 27 text = "100%%" font = "VSmidring Bold 22" color = "#e8ecf4" align = "center" }
++ label { id = "vs_total_pct" left = 2172 top = 1304 width = 108 height = 27 text = "100%%" font = "VSmidmonob Bold 22" color = "#e8ecf4" align = "center" }
 + image { left = 2160 top = 1252 file = "ring_total.png" }
 + image { left = 2160 top = 1252 file = "ring_track.png" }
 + label { id = "vs_free_sub" left = 1960 top = 1344 width = 240 height = 27 text = "run sync" font = "VSmidmono Regular 22" color = "#9aa6ba" align = "left" }
 + label { id = "vs_free_val" left = 1960 top = 1298 width = 240 height = 39 text = "--" font = "VSmidvalue Bold 34" color = "#e8ecf4" align = "left" }
 + label { left = 1960 top = 1264 width = 176 height = 27 text = "FREE" font = "VSmidmono Regular 22" color = "#9aa6ba" align = "left" }
-+ label { id = "vs_free_pct" left = 1828 top = 1304 width = 108 height = 27 text = "--%%" font = "VSmidring Bold 22" color = "#e8ecf4" align = "center" }
++ label { id = "vs_free_pct" left = 1828 top = 1304 width = 108 height = 27 text = "--%%" font = "VSmidmonob Bold 22" color = "#e8ecf4" align = "center" }
 + image { left = 1816 top = 1252 file = "ring_free.png" }
 + image { left = 1816 top = 1252 file = "ring_track.png" }
 + label { id = "vs_used_sub" left = 1616 top = 1344 width = 240 height = 27 text = "run sync" font = "VSmidmono Regular 22" color = "#9aa6ba" align = "left" }
 + label { id = "vs_used_val" left = 1616 top = 1298 width = 240 height = 39 text = "--" font = "VSmidvalue Bold 34" color = "#e8ecf4" align = "left" }
 + label { left = 1616 top = 1264 width = 176 height = 27 text = "USED" font = "VSmidmono Regular 22" color = "#9aa6ba" align = "left" }
-+ label { id = "vs_used_pct" left = 1484 top = 1304 width = 108 height = 27 text = "--%%" font = "VSmidring Bold 22" color = "#e8ecf4" align = "center" }
++ label { id = "vs_used_pct" left = 1484 top = 1304 width = 108 height = 27 text = "--%%" font = "VSmidmonob Bold 22" color = "#e8ecf4" align = "center" }
 + image { left = 1472 top = 1252 file = "ring_used.png" }
 + image { left = 1472 top = 1252 file = "ring_track.png" }
 + label { left = 1292 top = 1301 width = 81 height = 30 text = "Mode" font = "VSmidbtn Regular 25" color = "#e8ecf4" align = "left" }
-+ label { left = 1207 top = 1304 width = 64 height = 27 text = "F7" font = "VSmidkey Bold 22" color = "#4f8cff" align = "center" }
++ label { left = 1207 top = 1304 width = 64 height = 27 text = "F7" font = "VSmidmonob Bold 22" color = "#4f8cff" align = "center" }
 + image { left = 1203 top = 1288 file = "key5.png" }
 + label { left = 1077 top = 1301 width = 91 height = 30 text = "Tools" font = "VSmidbtn Regular 25" color = "#e8ecf4" align = "left" }
-+ label { left = 992 top = 1304 width = 64 height = 27 text = "F5" font = "VSmidkey Bold 22" color = "#4f8cff" align = "center" }
++ label { left = 992 top = 1304 width = 64 height = 27 text = "F5" font = "VSmidmonob Bold 22" color = "#4f8cff" align = "center" }
 + image { left = 988 top = 1288 file = "key4.png" }
 + label { left = 852 top = 1301 width = 103 height = 30 text = "Browse" font = "VSmidbtn Regular 25" color = "#e8ecf4" align = "left" }
-+ label { left = 767 top = 1304 width = 64 height = 27 text = "F2" font = "VSmidkey Bold 22" color = "#4f8cff" align = "center" }
++ label { left = 767 top = 1304 width = 64 height = 27 text = "F2" font = "VSmidmonob Bold 22" color = "#4f8cff" align = "center" }
 + image { left = 763 top = 1288 file = "key3.png" }
 + label { left = 653 top = 1301 width = 75 height = 30 text = "Back" font = "VSmidbtn Regular 25" color = "#e8ecf4" align = "left" }
-+ label { left = 552 top = 1304 width = 80 height = 27 text = "Esc" font = "VSmidkey Bold 22" color = "#4f8cff" align = "center" }
++ label { left = 552 top = 1304 width = 80 height = 27 text = "Esc" font = "VSmidmonob Bold 22" color = "#4f8cff" align = "center" }
 + image { left = 548 top = 1288 file = "key2.png" }
 + label { left = 437 top = 1301 width = 77 height = 30 text = "Move" font = "VSmidbtn Regular 25" color = "#e8ecf4" align = "left" }
-+ label { left = 336 top = 1304 width = 80 height = 27 text = "↑ ↓" font = "VSmidkey Bold 22" color = "#4f8cff" align = "center" }
++ label { left = 336 top = 1304 width = 80 height = 27 text = "↑ ↓" font = "VSmidmonob Bold 22" color = "#4f8cff" align = "center" }
 + image { left = 332 top = 1288 file = "key1.png" }
 + label { left = 226 top = 1301 width = 73 height = 30 text = "Boot" font = "VSmidbtn Regular 25" color = "#e8ecf4" align = "left" }
-+ label { left = 96 top = 1304 width = 106 height = 27 text = "Enter" font = "VSmidkey Bold 22" color = "#0b0e14" align = "center" }
++ label { left = 96 top = 1304 width = 106 height = 27 text = "Enter" font = "VSmidmonob Bold 22" color = "#0b0e14" align = "center" }
 + image { left = 92 top = 1288 file = "key0.png" }
 + label { left = 1512 top = 58 width = 224 height = 27 text = "@VTOY_ISO_UEFI_DRV@" font = "VSmidmonob Bold 22" color = "#fbbf24" align = "center" }
 + label { left = 1284 top = 58 width = 224 height = 27 text = "@VTOY_WIMBOOT_MODE@" font = "VSmidmonob Bold 22" color = "#fbbf24" align = "center" }

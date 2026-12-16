@@ -23,3 +23,21 @@ class ParseNames(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThemeConfig(unittest.TestCase):
+    def test_theme_blocks(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("fusion", "clay"):
+                for res in ("1440x900", "1920x1080"):
+                    d = os.path.join(tmp, f"versora-{name}-{res}-v1.0.0")
+                    os.makedirs(d)
+                    open(os.path.join(d, "theme.txt"), "w").write('font = "VSfusrow Regular 24"')
+            blocks, files = versora.make_theme_blocks(tmp, ["all"])
+            t = blocks["theme"]
+            self.assertEqual(len(t["file"]), 4)
+            self.assertEqual((t["default_file"], t["resolution_fit"]), (0, 1))
+            self.assertRegex(t["ventoy_left"], r"^\d+%$")
+            one, _ = versora.make_theme_blocks(tmp, ["clay"], {"1440x900"})
+            self.assertIsInstance(one["theme"]["file"], str)
