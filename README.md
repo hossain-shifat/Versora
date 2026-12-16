@@ -139,7 +139,7 @@ The same flow works in all six themes.
 - **Consistent branding.** A custom Versora mark with a matching logo and icon for every theme.
 - **Name parser.** `tools/versora.py` turns long ISO file names into clean menu names, for example `Windows11_Client_x64_26h6.iso` becomes `Windows 11 26H6`.
 - **Live drive stats.** `versora.py sync` writes real used, free and total space, the image count and the file system into the theme and redraws the ring gauges.
-- **Detects the screen size by itself.** Every theme ships in 14 sizes (800x600 up to 2560x1440, including 16:10 and 5:4 monitors such as 1440x900 and 1280x1024). Ventoy picks the build that matches the mode the screen really uses, so the layout is never cropped or misaligned.
+- **Detects the screen size by itself.** Every theme ships in 21 sizes (800x600 up to 3840x2160, including 16:10 and 5:4 monitors such as 1440x900 and 1280x1024). Ventoy picks the build that matches the mode the screen really uses, so the layout is never cropped or misaligned.
 - **Switch theme with one command.** `python tools/versora.py theme clay E:\` (or `all` for a random theme on every boot).
 - **Restart to BIOS from the menu.** The top-right chip **F6 · BIOS** opens a small menu: restart to BIOS / UEFI setup, restart, shut down.
 
@@ -192,11 +192,11 @@ USB drive
 
 A GRUB theme is drawn at one fixed size. If a 1920 x 1080 layout is shown on a 1440 x 900 monitor the right side is cut off and everything is misaligned. Many screens (and many firmwares) do **not** give the mode a config asks for: GRUB then silently falls back to another mode.
 
-So Versora does not guess. Every theme exists in **14 sizes**, and the folder name ends with the size (`versora-fusion-1440x900`):
+So Versora does not guess. Every theme exists in **21 sizes**, and the folder name ends with the size (`versora-fusion-1440x900`):
 
-> 800x600, 1024x768, 1280x720, 1280x768, 1280x800, 1280x1024, 1360x768, 1366x768, 1440x900, 1600x900, 1680x1050, 1920x1080, 1920x1200, 2560x1440
+> 800x600, 1024x768, 1152x864, 1280x720, 1280x768, 1280x800, 1280x960, 1280x1024, 1360x768, 1366x768, 1400x1050, 1440x900, 1600x900, 1600x1200, 1680x1050, 1920x1080, 1920x1200, 2048x1152, 2560x1440, 2560x1600, 3840x2160
 
-The ready configs use Ventoy's `resolution_fit` option ([official docs](https://www.ventoy.net/en/plugin_theme.html)): all builds are listed in `file`, and at boot Ventoy keeps only the builds whose **path contains the resolution it is really using** and shows that one. 4:3, 5:4 and 16:10 screens get the 16:9 layout centred. UEFI asks for 1920x1080 and legacy BIOS for 1024x768; whatever the screen gives instead is detected and matched.
+The ready configs use Ventoy's `resolution_fit` option ([official docs](https://www.ventoy.net/en/plugin_theme.html)): all builds are listed in `file`, and at boot Ventoy keeps only the builds whose **path contains the resolution it is really using** and shows that one. The layout is centred and uses only part of the screen (about 80 to 90 percent of its width, less on big screens), so there is always a clean margin around it. 4:3, 5:4 and 16:10 screens get the 16:9 layout centred. UEFI asks for 1920x1080 and legacy BIOS for 1024x768; whatever the screen gives instead is detected and matched.
 
 > **Important**
 > `ventoy_left` and `ventoy_top` must be **whole percents** (`"3%"`, `"97%"`). A decimal such as `"96.94%"` makes Ventoy's GRUB abort with `unaligned pointer` and you only see the plain text menu. The shipped configs are already correct.
@@ -310,9 +310,9 @@ These are emulator runs of a real Ventoy install (MBR layout), not real hardware
 
 ## 🛠 Troubleshooting
 
-- **The menu is plain text, no Versora UI.** First check `ventoy_left` and `ventoy_top`: they must be whole percents (see the note above). Then check that `ventoy/` and `ventoy.json` are lowercase and sit on the **first partition** (not in VTOYEFI), that the JSON is valid, that the `file` paths match the folders on the USB and that every file in `"fonts"` exists. If your screen runs a size that is not in the list above, build it: `python build/build.py --res 1440x900`.
+- **The menu is plain text, no Versora UI.** First check `ventoy_left` and `ventoy_top`: they must be whole percents (see the note above). Then check that `ventoy/` and `ventoy.json` are lowercase and sit on the **first partition** (not in VTOYEFI), that the JSON is valid, that the `file` paths match the folders on the USB and that every file in `"fonts"` exists. If your screen runs a size that is not in the list above (the F5 > Resolution Configuration page shows it), build it: `python build/build.py --res 1440x900`.
 - **"ventoy_grub.cfg NOT exist" appears.** That is Ventoy's own message for the **F6** key (Ext menu). It only means you have no optional `ventoy/ventoy_grub.cfg`. It is not an error of the theme and can be ignored.
-- **The theme looks cropped, tiny or misaligned.** That means a build for another size is shown. Use a config with `resolution_fit` (the default). To see the size Ventoy really uses press **F5 > Resolution Configuration**; if it is not in the 14 sizes, build it with `build/build.py --res WxH`.
+- **The theme looks cropped, tiny or misaligned.** That means a build for another size is shown. Use a config with `resolution_fit` (the default). To see the size Ventoy really uses press **F5 > Resolution Configuration**; if it is not in the 21 sizes, build it with `build/build.py --res WxH`.
 - **Menu names are the long file names.** Run `python tools/versora.py sync <USB drive>`, see [Clean OS names](#-clean-os-names-name-parser).
 - **Used / free numbers show `--` and "run sync".** GRUB cannot read the disk, so `sync` writes the numbers into the themes. On Windows double-click `tools/sync.bat`, type the USB drive letter, done. On Linux/macOS run `tools/sync.sh /path/to/usb`. Run it again after adding ISOs.
 
