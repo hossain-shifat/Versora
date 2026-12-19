@@ -1,6 +1,7 @@
 {
- "res": "1920x1080",
- "ventoy_left": "3.12%",
- "ventoy_top": "96.94%",
+ "variant": "standard",
+ "scale": 1.0,
+ "ventoy_left": "3%",
+ "ventoy_top": "97%",
  "ventoy_color": "#aba7bc"
 }

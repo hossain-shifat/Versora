@@ -26,18 +26,37 @@ if __name__ == "__main__":
 
 
 class ThemeConfig(unittest.TestCase):
-    def test_theme_blocks(self):
+    def _fake(self, tmp):
+        for name in ("fusion", "clay"):
+            for suffix in ("", "-compact", "-large"):
+                d = os.path.join(tmp, f"versora-{name}{suffix}-v1.0.0")
+                os.makedirs(d)
+                open(os.path.join(d, "theme.txt"), "w").write('font = "VSfusrow Regular 24"')
+
+    def test_all_lists_theme_names_only(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            for name in ("fusion", "clay"):
-                for res in ("1440x900", "1920x1080"):
-                    d = os.path.join(tmp, f"versora-{name}-{res}-v1.0.0")
-                    os.makedirs(d)
-                    open(os.path.join(d, "theme.txt"), "w").write('font = "VSfusrow Regular 24"')
-            blocks, files = versora.make_theme_blocks(tmp, ["all"])
-            t = blocks["theme"]
-            self.assertEqual(len(t["file"]), 4)
-            self.assertEqual((t["default_file"], t["resolution_fit"]), (0, 1))
+            self._fake(tmp)
+            blocks, names = versora.make_theme_blocks(tmp, ["all"])
+            self.assertEqual(names, ["fusion", "clay"])
+            t, leg = blocks["theme"], blocks["theme_legacy"]
+            self.assertEqual(len(t["file"]), 2)                 # one entry per theme, not per size
+            self.assertTrue(t["file"][0].endswith("versora-fusion-v1.0.0/theme.txt"))
+            self.assertTrue(leg["file"][1].endswith("versora-clay-compact-v1.0.0/theme.txt"))
+            self.assertEqual(t["default_file"], 1)
+            self.assertNotIn("resolution_fit", t)
             self.assertRegex(t["ventoy_left"], r"^\d+%$")
-            one, _ = versora.make_theme_blocks(tmp, ["clay"], {"1440x900"})
+
+    def test_default_and_single(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            self._fake(tmp)
+            blocks, _ = versora.make_theme_blocks(tmp, ["all"], default="clay")
+            self.assertEqual(blocks["theme"]["default_file"], 2)
+            one, _ = versora.make_theme_blocks(tmp, ["clay"], "large")
             self.assertIsInstance(one["theme"]["file"], str)
+            self.assertIn("-large-", one["theme"]["file"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -4,10 +4,12 @@
   python versora.py names  <file-or-folder> [...]   preview parsed names
   python versora.py sync   <USB drive root>         parse names -> ventoy.json menu_alias,
                                                     update disk stats / image count in themes
-  python versora.py theme  <name|all> <USB drive>   write the theme config: fusion, midnight, graphite, verdant,
-                                                    clay, liquid or all (a random one per boot). The size is
-                                                    picked automatically from the screen (resolution_fit).
-                                                    --sizes 1440x900,1920x1080 limits the sizes that are listed.
+  python versora.py theme  <name|all> <USB drive>   write the theme config for the themes on the USB:
+                                                    fusion, midnight, graphite, verdant, clay, liquid or all.
+                                                    "all" puts the six names into F5 > Theme Select.
+      --variant standard|compact|large|xlarge       UI size for UEFI (default standard); legacy BIOS always
+                                                    gets compact. large = Full HD and up, xlarge = 4K.
+      --default clay                                theme that starts first when several are listed
   python versora.py selftest                        run parser tests
 
 Options for sync: --dry-run  --order "name edition version"|"name version edition"
@@ -410,22 +412,25 @@ def sync(root, a):
     print("done. backup:", jf + ".bak")
 
 
-# ------------------------------------------------------------------ theme config (auto size)
+# ------------------------------------------------------------------ theme config
 THEME_ORDER = ["fusion", "midnight", "graphite", "verdant", "clay", "liquid"]
-
-
-def _area(res):
-    w, h = res.split("x")
-    return int(w) * int(h)
+SUFFIX = {"compact": "-compact", "standard": "", "large": "-large", "xlarge": "-xlarge"}
+GFX = {   # tried left to right by GRUB, the first mode the screen offers is used
+    "compact": "1024x768,1280x1024,1280x800,1366x768,1440x900,1600x900,1920x1080",
+    "standard": "1920x1080,1600x900,1440x900,1366x768,1280x1024,1280x800",
+    "large": "1920x1080,2560x1440,1600x900",
+    "xlarge": "3840x2160,2560x1440",
+}
 
 
 def scan_themes(troot):
-    """{theme: {size: folder}} for folders named versora-<theme>-<WxH>[-v<version>]"""
+    """{theme: {variant: folder}} for folders named versora-<theme>[-compact|-large|-xlarge][-v<version>]"""
     out = {}
     for d in sorted(os.listdir(troot)) if os.path.isdir(troot) else []:
-        m = re.fullmatch(r"versora-([a-z]+)-(\d+x\d+)(?:-v[\d.]+)?", d)
+        m = re.fullmatch(r"versora-([a-z]+?)(-compact|-large|-xlarge)?(?:-v[\d.]+)?", d)
         if m and os.path.exists(os.path.join(troot, d, "theme.txt")):
-            out.setdefault(m.group(1), {})[m.group(2)] = d
+            variant = {"-compact": "compact", "-large": "large", "-xlarge": "xlarge"}.get(m.group(2), "standard")
+            out.setdefault(m.group(1), {})[variant] = d
     return out
 
 
@@ -434,56 +439,46 @@ def theme_fonts(troot, folder):
     return [f"/ventoy/themes/fonts/{n}-{sz}.pf2" for n, sz in sorted(set(re.findall(r'"(VS\w+) \w+ (\d+)"', txt)))]
 
 
-def make_theme_blocks(troot, names, sizes=None):
+def make_theme_blocks(troot, names, variant="standard", default=None):
+    """theme block (UEFI) + theme_legacy block. Each lists ONE folder per theme, so F5 > Theme Select shows names only."""
     found = scan_themes(troot)
     names = [n for n in THEME_ORDER if n in found] if names == ["all"] else names
-    files, fonts, metas = [], [], []
-    for n in names:
-        if n not in found:
-            sys.exit(f"theme '{n}' not found in {troot} (have: {', '.join(sorted(found)) or 'none'})")
-        for res in sorted(found[n], key=_area, reverse=True):
-            if sizes and res not in sizes:
-                continue
-            d = found[n][res]
-            files.append((res, f"/ventoy/themes/{d}/theme.txt"))
+
+    def blk(var):
+        files, fonts, meta = [], [], None
+        for n in names:
+            if n not in found:
+                sys.exit(f"theme '{n}' not found in {troot} (have: {', '.join(sorted(found)) or 'none'})")
+            d = found[n].get(var)
+            if not d:
+                sys.exit(f"theme '{n}' has no '{var}' folder in {troot}")
+            files.append(f"/ventoy/themes/{d}/theme.txt")
             for f in theme_fonts(troot, d):
                 if f not in fonts:
                     fonts.append(f)
             mj = os.path.join(troot, d, "meta.json")
-            if os.path.exists(mj):
-                metas.append(json.load(open(mj)))
-    if not files:
-        sys.exit("no theme builds matched; check --sizes")
-    meta = metas[0] if metas else {"ventoy_left": "3%", "ventoy_top": "97%", "ventoy_color": "#94a3b8"}
-    avail = {r for r, _ in files}
-
-    def mode(preferred):
-        return preferred if preferred in avail else max(avail, key=_area) if preferred == "1920x1080" else min(avail, key=_area)
-
-    def blk(gfx):
-        b = {"file": [f for _, f in files]}
+            if meta is None and os.path.exists(mj):
+                meta = json.load(open(mj))
+        meta = meta or {"ventoy_left": "3%", "ventoy_top": "97%", "ventoy_color": "#94a3b8"}
+        b = {"file": files if len(files) > 1 else files[0]}
         if len(files) > 1:
-            b.update({"default_file": 0, "resolution_fit": 1})
-        b.update({"gfxmode": gfx, "display_mode": "GUI", "ventoy_left": meta["ventoy_left"], "ventoy_top": meta["ventoy_top"],
-                  "ventoy_color": meta["ventoy_color"], "fonts": fonts})
-        if len(files) == 1:
-            b["file"] = b["file"][0]
+            b["default_file"] = (names.index(default) + 1) if default in names else 1      # 1-based
+        b.update({"gfxmode": GFX[var], "display_mode": "GUI", "ventoy_left": meta["ventoy_left"],
+                  "ventoy_top": meta["ventoy_top"], "ventoy_color": meta["ventoy_color"], "fonts": fonts})
         return b
 
-    return {"theme": blk(mode("1920x1080")), "theme_legacy": blk(mode("1024x768"))}, files
+    return {"theme": blk(variant), "theme_legacy": blk("compact")}, names
 
 
-def set_theme(root, name, sizes, dry):
+def set_theme(root, name, variant, default, dry):
     vdir = os.path.join(root, "ventoy")
     if not os.path.isdir(vdir):
         sys.exit(f"no 'ventoy' folder in {root}")
-    names = ["all"] if name == "all" else [name]
-    blocks, files = make_theme_blocks(os.path.join(vdir, "themes"), names, sizes)
+    blocks, names = make_theme_blocks(os.path.join(vdir, "themes"), [name], variant, default)
     jf = os.path.join(vdir, "ventoy.json")
     cfg = json.load(open(jf, encoding="utf-8")) if os.path.exists(jf) else {}
     cfg.update(blocks)
-    print(f"theme: {name}  |  {len(files)} builds, {len(blocks['theme']['fonts'])} fonts")
-    print("sizes:", ", ".join(dict.fromkeys(r for r, _ in files)))
+    print(f"themes: {', '.join(names)}  |  UEFI: {variant}, legacy BIOS: compact  |  {len(blocks['theme']['fonts'])} fonts")
     if dry:
         print("dry run: nothing written")
         return
@@ -501,7 +496,8 @@ def main():
     ap.add_argument("--size", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--theme")
-    ap.add_argument("--sizes", help="theme command: only these sizes, e.g. 1440x900,1920x1080")
+    ap.add_argument("--variant", default="standard", choices=sorted(SUFFIX), help="theme command: UI size for UEFI")
+    ap.add_argument("--default", help="theme command: theme that starts first, e.g. clay")
     a = ap.parse_args()
     if a.cmd == "selftest":
         sys.exit(1 if selftest() else 0)
@@ -514,7 +510,7 @@ def main():
     if a.cmd == "theme":
         if len(a.paths) != 2:
             sys.exit("usage: versora.py theme <fusion|midnight|graphite|verdant|clay|liquid|all> <USB drive>")
-        set_theme(a.paths[1], a.paths[0].lower(), set(a.sizes.split(",")) if a.sizes else None, a.dry_run)
+        set_theme(a.paths[1], a.paths[0].lower(), a.variant, a.default, a.dry_run)
         return
     if len(a.paths) != 1:
         sys.exit("sync needs one argument: the USB drive root, e.g. E:\\")

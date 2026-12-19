@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build Versora Ventoy themes from the exported design assets.
 
-usage (from repo root):  python build/build.py [--res 1920x1080] [--themes fusion,midnight,...]
+usage (from repo root):  python build/build.py [--variant standard|compact|large] [--themes fusion,midnight,...]
 defaults: assets=build/assets  fonts=build/fonts  out=ventoy/themes  mkfont=grub-mkfont from PATH
 needs: Pillow, and grub-mkfont (apt install grub-common / dnf install grub2-tools-extra)
 """
@@ -51,31 +51,45 @@ def scaled(img, ratio):
     return img.resize((max(1, round(w * ratio)), max(1, round(h * ratio))), Image.LANCZOS)
 
 
-OFF = [0, 0]  # letterbox offset in px (x, y) for screens that are not 16:9
-
-
-def ui_factor(w):
-    """share of the screen-fitting scale the UI really uses: big screens get a smaller, centred UI with margins"""
-    for limit, f in ((800, 0.94), (1024, 0.92), (1366, 0.86), (1680, 0.83)):
-        if w <= limit:
-            return f
-    return 0.80
-
-
-def X(v, ts):
-    return int(round(v * ts)) + OFF[0]
-
-
-ZOFF = {"h": 0, "m": 0, "b": 0}   # vertical offset per zone: header (top), menu box (centre), bottom bar
+# --- resolution independent layout ------------------------------------------------------------
+# Every component is anchored to the screen with GRUB's "percent+pixels" syntax (e.g. left = 97%-300), so ONE
+# theme.txt fits every resolution. Three zones, like CSS "space-between" in both directions:
+#   header  (design y < 76)   pinned to the TOP;   its left part to the LEFT edge, its right part to the RIGHT edge
+#   box     (76 .. 606)       centred in the space between header and bottom bar (not moved horizontally)
+#   bottom  (design y >= 606) pinned to the BOTTOM; controls to the LEFT edge, stats to the RIGHT edge
+SIDE_PCT = 3        # free space at the left and right screen edge for header and bottom bar (percent of width)
+EDGE_PCT = 4        # free space at the top and bottom screen edge (percent of height)
+MAX_MARGIN = 80     # shadow margin (design units) kept around the menu box; more could leave the screen at 720p
 
 
 def zone(cy):
-    """which of the three zones a design y belongs to: header < 76, bottom bar >= 606, the box in between"""
+    """which of the three zones a design y belongs to"""
     return "h" if cy < 76 else ("b" if cy >= 606 else "m")
 
 
-def Y(v, ts, cy=None):
-    return int(round(v * ts)) + ZOFF[zone(v if cy is None else cy)]
+def sgn(n):
+    n = int(round(n))
+    return f"+{n}" if n >= 0 else f"-{-n}"
+
+
+def XE(v, ts, cx, cy):
+    """horizontal position expression for design x `v` of a component whose content origin is (cx, cy)"""
+    z = zone(cy)
+    if z == "m" or (z == "h" and 290 <= cx < 880):
+        return f"50%{sgn((v - 640) * ts)}"
+    if (z == "h" and cx < 290) or (z == "b" and cx < 694):
+        return f"{SIDE_PCT}%{sgn((v - (36 if z == 'h' else 40)) * ts)}"
+    return f"{100 - SIDE_PCT}%{sgn(-(1240 - v) * ts)}"
+
+
+def YE(v, ts, cy):
+    """vertical position expression for design y `v` (content y `cy` decides the zone)"""
+    z = zone(cy)
+    if z == "h":
+        return f"{EDGE_PCT}%{sgn((v - 12) * ts)}"
+    if z == "b":
+        return f"{100 - EDGE_PCT}%{sgn(-(686 - v) * ts)}"
+    return f"50%{sgn((v - 336) * ts - 11 * ts)}"        # centre of the space between header (48u) and bottom bar (70u)
 
 
 _PF2 = {}
@@ -266,31 +280,27 @@ def build_theme(ctx, theme, outroot):
     L = []  # theme.txt lines
     P = lambda s="": L.append(s)
 
-    def place(name):
-        c = man[name]
-        return X(c["place"]["x"], ts), Y(c["place"]["y"], ts, c["place"]["y"] + c["design"].get("margin", 0)), c
-
     def put(name, outname=None, dx=0, dy=0):
-        """copy+scale a component, emit +image"""
+        """copy + scale a component and emit an anchored +image"""
         if name not in man:
             return None
         c = man[name]
         f = os.path.join(adir, c["file"])
         if not os.path.exists(f):
             return None
-        img = scaled(Image.open(f).convert("RGBA"), ratio)
+        src = Image.open(f).convert("RGBA")
+        px_, py_ = c["place"]["x"] + dx, c["place"]["y"] + dy
+        m = c["design"].get("margin", 0)
+        cx, cy = px_ + m, py_ + m                     # content origin decides the zone
+        if m > MAX_MARGIN:                            # trim huge shadow margins (they would leave the screen at 720p)
+            cut = m - MAX_MARGIN
+            c3 = round(cut * 3)
+            src = src.crop((c3, c3, src.width - c3, src.height - c3))
+            px_, py_ = px_ + cut, py_ + cut
+        img = scaled(src, ratio)
         outname = (outname or name) + ".png"
-        x, y, _ = place(name)
-        x, y = x + dx, y + dy
-        # GRUB clamps negative positions to 0 (glass/clay main boxes carry shadow margin above the screen):
-        # cut the off-screen part away instead
-        if x < 0 or y < 0:
-            img = img.crop((max(0, -x), max(0, -y), img.width, img.height))
-            x, y = max(0, x), max(0, y)
-        if x + img.width > ctx.w or y + img.height > ctx.h:
-            img = img.crop((0, 0, min(img.width, ctx.w - x), min(img.height, ctx.h - y)))
         save(img, os.path.join(tdir, outname))
-        P(f'+ image {{ left = {x} top = {y} file = "{outname}" }}')
+        P(f'+ image {{ left = {XE(px_, ts, cx, cy)} top = {YE(py_, ts, cy)} file = "{outname}" }}')
         return c
 
     def put_stretch(name, outname, w_design, h_design=None, x_design=None, y_design=None):
@@ -303,10 +313,9 @@ def build_theme(ctx, theme, outroot):
         pre = c["nine_slice"]["prefix"].replace("slices/", "").replace("_*.png", "")
         img = scaled(nine_compose(sdir, pre, c["nine_slice"]["inset_px"], wpx, hpx), ratio)
         save(img, os.path.join(tdir, outname + ".png"))
-        cx = (x_design if x_design is not None else c["place"]["x"] + m) - m
+        cxc = x_design if x_design is not None else c["place"]["x"] + m
         cyc = y_design if y_design is not None else c["place"]["y"] + m
-        cy = cyc - m
-        P(f'+ image {{ left = {X(cx, ts)} top = {Y(cy, ts, cyc)} file = "{outname}.png" }}')
+        P(f'+ image {{ left = {XE(cxc - m, ts, cxc, cyc)} top = {YE(cyc - m, ts, cyc)} file = "{outname}.png" }}')
 
     def label(x, y, w, h, text, font, color, align="left", ident=None):
         """GRUB draws label text from the TOP of the box, so centre the line box vertically in (y, h)"""
@@ -315,7 +324,7 @@ def build_theme(ctx, theme, outroot):
         asc, desc = pf2_vmetrics(os.path.join(ctx.fontdir, f"{fam}-{size}.pf2"))
         lh = (asc + desc) / ts
         ytop = y + (h - lh) / 2.0
-        P(f'+ label {{ {idp}left = {X(x, ts)} top = {Y(ytop, ts, y + h / 2.0)} width = {px(w, ts)} height = {px(lh, ts)} '
+        P(f'+ label {{ {idp}left = {XE(x, ts, x, y + h / 2.0)} top = {YE(ytop, ts, y + h / 2.0)} width = {px(w, ts)} height = {px(lh, ts)} '
           f'text = "{text}" font = "{font}" color = "{color}" align = "{align}" }}')
 
     fonts = make_fonts(ctx, theme, os.path.join(ctx.fontdir))
@@ -323,30 +332,23 @@ def build_theme(ctx, theme, outroot):
 
     # ---- global properties
     glass = "canvas-glass" in man
-    bg = Image.open(os.path.join(adir, man["canvas-glass" if glass else "canvas"]["file"])).convert("RGB")
-    sc_ = max(ctx.w / bg.width, ctx.h / bg.height) * 1.06
-    bgr = bg.resize((round(bg.width * sc_), round(bg.height * sc_)), Image.LANCZOS)
-    l_ = (bgr.width - ctx.w) // 2
-    t_ = int(round(bgr.height * 336.0 / 720.0 - ctx.box_center))      # canvas box centre -> screen box centre
-    t_ = max(0, min(bgr.height - ctx.h, t_))
-    bgr.crop((l_, t_, l_ + ctx.w, t_ + ctx.h)).convert("RGB").save(os.path.join(tdir, "background.jpg"), quality=92, optimize=True)
-    P(f"# Versora / {TITLES[theme]} - Ventoy GRUB theme ({ctx.w}x{ctx.h})")
+    bg = Image.open(os.path.join(adir, man["canvas"]["file"])).convert("RGB")      # plain canvas: the baked-in glass panel would not line up with the box on every screen
+    bg.resize((2560, 1440), Image.LANCZOS).save(os.path.join(tdir, "background.jpg"), quality=92, optimize=True)
+    P(f"# Versora / {TITLES[theme]} - Ventoy GRUB theme, {ctx.variant} layout (any screen size, anchored to the edges)")
     P("# generated by build.py - edit src/ and rebuild, or run tools/versora.py sync for live stats")
     P('title-text: ""')
     P('desktop-image: "background.jpg"')
+    P('desktop-image-scale-method: "crop"')
+    P('desktop-image-h-align: "center"')
+    P('desktop-image-v-align: "center"')
     P(f'desktop-color: "{"#101018" if theme != "clay" else "#efeafa"}"')
     P('terminal-box: "dialog_*.png"')
-    dl = man.get("dialog-box")
-    if dl and export_slices(sdir, f"{theme}_24_dialog-box", ratio, tdir, "dialog"):
-        dx, dy = 330 + 24, 80 + 24
-        P(f"terminal-left = {px(dx, ts)}") if False else None
-        P(f'terminal-left: "{X(400, ts)}"')
-        P(f'terminal-top: "{Y(170, ts)}"')
-        P(f'terminal-width: "{px(480, ts)}"')
-        P(f'terminal-height: "{px(340, ts)}"')
+    if export_slices(sdir, f"{theme}_24_dialog-box", ratio, tdir, "dialog"):
+        P('terminal-left: "20%"')
+        P('terminal-top: "20%"')
+        P('terminal-width: "60%"')
+        P('terminal-height: "60%"')
         P(f'terminal-border: "{px(18, ts)}"')
-    else:
-        P('terminal-box: ""') if False else None
     P()
 
     # ---- static chrome (order = z-order)
@@ -483,10 +485,10 @@ def build_theme(ctx, theme, outroot):
                 f = os.path.join(adir, sc["file"])
                 cim = scaled(Image.open(f).convert("RGBA"), ratio)
                 save(cim, os.path.join(tdir, "stat_card.png"))
-                P(f'+ image {{ left = {X(698 + 184 * pitch - 2, ts)} top = {Y(sc["place"]["y"], ts, 616)} file = "stat_card.png" }}')
-            P(f'+ image {{ left = {X(ox, ts)} top = {Y(oy, ts, oy + m)} file = "ring_track.png" }}')
+                P(f'+ image {{ left = {XE(698 + 184 * pitch - 2, ts, 698 + 184 * pitch, 616)} top = {YE(sc["place"]["y"], ts, 616)} file = "stat_card.png" }}')
+            P(f'+ image {{ left = {XE(ox, ts, ox + m, oy + m)} top = {YE(oy, ts, oy + m)} file = "ring_track.png" }}')
             if n != "track":
-                P(f'+ image {{ left = {X(ox, ts)} top = {Y(oy, ts, oy + m)} file = "ring_{n}.png" }}')
+                P(f'+ image {{ left = {XE(ox, ts, ox + m, oy + m)} top = {YE(oy, ts, oy + m)} file = "ring_{n}.png" }}')
             cx, cy = ox + m, oy + m
             label(cx, cy, 54, 54, "--%%" if n != "total" else "100%%", fonts["monob"], ct, "center", f"vs_{n}_pct")
             label(cx + 66, cy, 88, 14, title, mono, cm)
@@ -498,8 +500,8 @@ def build_theme(ctx, theme, outroot):
     P()
     mx, my, mw, mh = 292, 186, 700, 350
     P("+ boot_menu {")
-    P(f"  left = {X(mx, ts)}")
-    P(f"  top = {Y(my, ts)}")
+    P(f"  left = {XE(mx, ts, 640, 336)}")
+    P(f"  top = {YE(my, ts, 336)}")
     P(f"  width = {px(mw, ts)}")
     P(f"  height = {px(mh, ts)}")
     P(f'  item_font = "{fonts["row"]}"')
@@ -524,7 +526,7 @@ def build_theme(ctx, theme, outroot):
     # timeout (only visible while a timeout runs)
     P("+ label {")
     P('  id = "__timeout__"')
-    P(f"  left = {X(276, ts)} top = {Y(598, ts)} width = {px(728, ts)} height = {px(20, ts)}")
+    P(f"  left = {XE(276, ts, 640, 336)} top = {YE(598, ts, 336)} width = {px(728, ts)} height = {px(20, ts)}")
     P('  text = "@TIMEOUT_NOTIFICATION_MIDDLE@"')
     P(f'  font = "{mono}" color = "{ca}" align = "center"')
     P("}")
@@ -541,11 +543,19 @@ def build_theme(ctx, theme, outroot):
     out = head + [""] + ["\n".join(b) for b in reversed(blocks)]
     open(os.path.join(tdir, "theme.txt"), "w", encoding="utf-8").write("\n".join(out) + "\n")
     # where Ventoy should print its own version text (bottom-left strip) + resolution, for ventoy.json
-    json.dump({"res": f"{ctx.w}x{ctx.h}",
+    json.dump({"variant": ctx.variant, "scale": ctx.ts,
                "ventoy_left": "3%",      # INTEGER percent only: Ventoy's GRUB aborts on values like "3.12%"
                "ventoy_top": "97%",
                "ventoy_color": pal["muted"]}, open(os.path.join(tdir, "meta.json"), "w"), indent=1)
     return tdir
+
+
+VARIANTS = {            # name: (UI scale, folder suffix). The layout is anchored to the screen edges, so any resolution
+    "compact": (0.78, "-compact"),     # works; the scale only decides how big the controls are.
+    "standard": (1.0, ""),             # screens from 1366 px wide (default)
+    "large": (1.3, "-large"),          # Full HD and up (from about 1750 px wide)
+    "xlarge": (2.0, "-xlarge"),        # 4K / HiDPI (from about 2650 px wide)
+}
 
 
 def main():
@@ -554,24 +564,14 @@ def main():
     ap.add_argument("--fonts", default=os.path.join(ROOT, "build", "fonts"))
     ap.add_argument("--mkfont", default=shutil.which("grub-mkfont") or shutil.which("grub2-mkfont") or "grub-mkfont")
     ap.add_argument("--out", default=os.path.join(ROOT, "ventoy", "themes"))
-    ap.add_argument("--res", default="1920x1080")
-    ap.add_argument("--suffix", default="", help="folder suffix (default: -<res>, e.g. -1280x720)")
+    ap.add_argument("--variant", default="standard", choices=sorted(VARIANTS),
+                    help="UI scale: compact (from 1024 px wide), standard (from 1366), large (from 1750), xlarge (from 2650)")
     ap.add_argument("--themes", default="fusion,midnight,graphite,verdant,clay,liquid")
     a = ap.parse_args()
     ctx = Ctx()
     ctx.assets, ctx.fonts, ctx.mkfont = a.assets, a.fonts, a.mkfont
-    ctx.w, ctx.h = [int(v) for v in a.res.split("x")]
-    ctx.ts = min(ctx.w / 1280.0, ctx.h / 720.0) * ui_factor(ctx.w)
-    ctx.suffix = a.suffix or f"-{a.res}"     # every folder name carries its size: Ventoy resolution_fit matches AxB in the path
-    OFF[0] = int(round((ctx.w - 1280 * ctx.ts) / 2))
-    # three zones: header pinned to the top, bottom bar pinned to the bottom, menu box centred in the space between
-    mg = max(20, round(0.045 * ctx.h))
-    header_bottom = mg + 48 * ctx.ts
-    bottom_top = ctx.h - mg - 70 * ctx.ts
-    ctx.box_center = (header_bottom + bottom_top) / 2.0
-    ZOFF["h"] = int(round(mg - 12 * ctx.ts))
-    ZOFF["b"] = int(round((ctx.h - mg) - 686 * ctx.ts))
-    ZOFF["m"] = int(round(ctx.box_center - 336 * ctx.ts))
+    ctx.variant = a.variant
+    ctx.ts, ctx.suffix = VARIANTS[a.variant]
     ctx.man = load_manifest(a.assets)
     ctx.fontdir = os.path.join(a.out, "fonts")
     ctx.fontfiles, ctx.fontnames, ctx.statpos = [], {}, {}
@@ -579,7 +579,6 @@ def main():
     for t in a.themes.split(","):
         print("building", t, flush=True)
         build_theme(ctx, t, a.out)
-
 
 
 if __name__ == "__main__":
