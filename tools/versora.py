@@ -1,23 +1,41 @@
 #!/usr/bin/env python3
-"""Versora for Ventoy - name parser + sync tool (pure Python 3, no installs needed).
+"""Versora for Ventoy - name parser + organizer + sync + settings tool (pure Python 3, no installs needed).
 
   python versora.py names  <file-or-folder> [...]   preview parsed names
-  python versora.py sync   <USB drive root>         parse names -> ventoy.json menu_alias,
-                                                    update disk stats / image count in themes
-  python versora.py theme  <name|all> <USB drive>   write the theme config for the themes on the USB:
+  python versora.py organize <USB drive root>       sort the loose files of the ISO and Tools folders into
+                                                    sub-folders (Linux / Windows / BSD / Other and
+                                                    Live OS / Applications / Other). --dry-run previews, --undo reverts
+  python versora.py sync   <USB drive root>         organize + parse names -> ventoy.json menu_alias
+                                                    (images AND folders), update disk stats / image count in themes
+  python versora.py settings <USB drive root>       save the boot menu settings for EVERY next boot:
+                                                    theme, resolution, menu mode, language, keyboard, timeout.
+                                                    No options = interactive questions (Enter keeps a value).
+      --theme clay  --resolution 1920x1080|max  --variant standard|compact|large|xlarge
+      --menu-mode tree|list  --language en_US  --keyboard QWERTY_USA  --timeout 10|off
+  python versora.py theme  <name|all> [USB drive]   write the theme config for the themes on the USB:
                                                     fusion, midnight, graphite, verdant, clay, liquid or all.
                                                     "all" puts the six names into F5 > Theme Select.
       --variant standard|compact|large|xlarge       UI size for UEFI (default standard); legacy BIOS always
                                                     gets compact. large = Full HD and up, xlarge = 4K.
       --default clay                                theme that starts first when several are listed
+  python versora.py watch                           AUTOMATIC mode: keeps running, finds the Ventoy USB by itself and
+                                                    sorts + names + stats every time files are added (autosync-install.ps1
+                                                    starts it at every Windows logon, no window)
   python versora.py selftest                        run parser tests
 
-Options for sync: --dry-run  --order "name edition version"|"name version edition"
+The USB drive argument is optional: when the script lives in <USB>/ventoy/versora-tools it uses that USB, otherwise it
+looks for Ventoy USB drives by itself.
+
+Options for sync: --dry-run  --no-organize  --order "name edition version"|"name version edition"
                   --size (append size to name)  --theme fusion (only this theme's stats)
 Hand-written menu_alias entries are never touched; only entries this tool made are replaced.
 Stats rings need Pillow (pip install pillow); everything else works without it.
+
+Why settings is a PC-side command: Ventoy's F5 menu changes only live in memory for that one boot, and Ventoy's GRUB
+has no command that can write to the USB. The values are therefore written into ventoy/ventoy.json, which Ventoy
+reads at every boot.
 """
-import argparse, json, os, re, shutil, sys
+import argparse, io, json, os, re, shutil, sys, time
 
 EXTS = (".iso", ".wim", ".img", ".vhd", ".vhdx", ".efi", ".vtoy")
 
@@ -58,7 +76,7 @@ DISTROS = [  # (regex on lowercase token string, canonical name)  -- first match
     (r"netbsd", "NetBSD"), (r"haiku", "Haiku"), (r"reactos", "ReactOS"), (r"tiny ?core|tinycore", "Tiny Core"),
     (r"clonezilla", "Clonezilla"), (r"rescuezilla", "Rescuezilla"), (r"gparted ?(live)?|gparted", "GParted Live"),
     (r"system ?rescue(cd)?|systemrescue", "SystemRescue"), (r"memtest ?86\+?|memtest", "Memtest86+"),
-    (r"hiren'?s ?boot ?cd ?(pe)?|hbcd", "Hiren's BootCD PE"), (r"sergei ?strelec", "Sergei Strelec"),
+    (r"hiren'?s? ?(?:boot ?cd)? ?(?:pe)?|hbcd", "Hiren's BootCD PE"), (r"sergei ?strelec", "Sergei Strelec"),
     (r"medicat", "Medicat"), (r"puppy ?(linux)?|puppy", "Puppy Linux"), (r"bodhi", "Bodhi Linux"),
     (r"solus", "Solus"), (r"nobara", "Nobara"), (r"bazzite", "Bazzite"), (r"steamos", "SteamOS"),
     (r"chimera", "Chimera"), (r"qubes", "Qubes OS"), (r"whonix", "Whonix"), (r"vyos", "VyOS"),
@@ -268,6 +286,247 @@ def selftest():
     return bad
 
 
+# ------------------------------------------------------------------ organize (sort files into folders)
+OS_ROOTS = {"iso", "isos", "os", "operating systems", "operating system"}      # folders that hold operating systems
+TOOL_ROOTS = {"tools", "tool"}                                                 # folders that hold tools
+FOLDERS = {   # category -> physical folder name created on the USB
+    "os": {"Linux": "Linux", "Windows": "Windows", "BSD": "BSD", "Other": "Other"},
+    "tools": {"Live OS": "Live OS", "Applications": "Applications", "Other": "Other"},
+}
+LABELS = {    # lowercase folder name -> the name the boot menu shows (menu_alias "dir")
+    "os": {"": "Operating Systems", "linux": "Linux", "windows": "Windows", "bsd": "BSD", "other": "Other"},
+    "tools": {"": "Tools", "live os": "Live OS", "liveos": "Live OS", "live-os": "Live OS", "live_os": "Live OS",
+              "applications": "Applications", "apps": "Applications", "other": "Other"},
+}
+
+_BSD = r"freebsd|openbsd|netbsd|ghostbsd|midnightbsd|hardenedbsd|dragonfly|pfsense|opnsense|truenas core"
+_WIN = r"(?:^| )(?:windows|win ?(?:xp|vista|7|8|81|10|11)|server ?20\d\d|ltsc|ltsb)(?: |$)"
+_OTHER_OS = r"haiku|reactos|esxi|vmware|xcp ?ng|macos|mac os|hackintosh|opencore|solaris|illumos|openindiana|minix|kolibri|menuet"
+_LINUX_EXTRA = (r"pclinuxos|mageia|openmandriva|kde neon|peppermint|sparky|nitrux|rebornos|artix|blackarch|backbox|"
+                r"pentoo|devuan|trisquel|pureos|sabayon|calculate|rosa|altlinux|vanilla os|endless|clear linux|athena|"
+                r"cachyos|mint|rhel|fedora|ubuntu|debian|suse|arch|redhat")
+_APPS = (r"clonezilla|rescuezilla|gparted|memtest|dban|shredos|nwipe|macrium|acronis|aomei|minitool|easeus|"
+         r"partition ?(?:wizard|magic|guru)|parted ?magic|victoria|hdat2|mhdd|diskgenius|veeam|netboot|ipxe|refind|"
+         r"super ?grub|boot ?repair|offline ?nt|ntpasswd|kon ?boot|passware|freedos|firmware|bios|ultimate ?boot|ubcd|"
+         r"rufus|ventoy|ghost(?! ?bsd)")
+_LIVE = (r"hiren|hbcd|strelec|medicat|win ?pe|(?:^| )pe(?: |$)|gandalf|tails|system ?rescue|puppy|kali|parrot|"
+         r"tiny ?core|slax|porteus|knoppix|grml|antix|live|rescue|recovery")
+
+
+def _norm(name):
+    """'Hiren's_BootCD-PE_x64.iso' -> 'hirens bootcd pe x64'"""
+    base = os.path.basename(name.replace("\\", "/"))
+    low = base.lower()
+    for e in EXTS:
+        if low.endswith(e):
+            base = base[: -len(e)]
+            break
+    return re.sub(r"[^a-z0-9]+", " ", base.lower().replace("'", "")).strip()
+
+
+def classify_tool(name):
+    """-> 'Applications' | 'Live OS' | 'Other'"""
+    n = _norm(name)
+    if re.search(_APPS, n):
+        return "Applications"
+    if re.search(_LIVE, n):
+        return "Live OS"
+    return "Other"
+
+
+def classify_os(name):
+    """-> 'Windows' | 'Linux' | 'BSD' | 'Other'"""
+    n = _norm(name)
+    if re.search(_BSD, n):
+        return "BSD"
+    if re.search(_WIN, n) or parse_name(name).startswith("Windows"):
+        return "Windows"
+    if re.search(_OTHER_OS, n):
+        return "Other"
+    if re.search(_APPS, n) or re.search(r"hiren|hbcd|strelec|medicat|win ?pe", n):      # a tool in the OS folder
+        return "Other"
+    for rx, _canon in DISTROS:
+        if re.search(r"(?:^| )(?:" + rx + r")", n):
+            return "Linux"
+    if re.search(r"linux|gnu", n) or re.search(r"(?:^| )(?:" + _LINUX_EXTRA + r")", n):
+        return "Linux"
+    return "Other"
+
+
+def classify(name, kind):
+    return classify_os(name) if kind == "os" else classify_tool(name)
+
+
+def root_dirs(root):
+    """{'os': 'ISO', 'tools': 'Tools'} - the real folder names found on the USB (any letter case)"""
+    out = {}
+    for d in sorted(os.listdir(root)):
+        if not os.path.isdir(os.path.join(root, d)):
+            continue
+        k = d.lower()
+        if k in OS_ROOTS:
+            out.setdefault("os", d)
+        elif k in TOOL_ROOTS:
+            out.setdefault("tools", d)
+    return out
+
+
+def folder_label(parts):
+    """['ISO', 'Linux'] -> 'Linux'; ['ISO'] -> 'Operating Systems'; unknown folder -> None"""
+    if not parts:
+        return None
+    top = parts[0].lower()
+    kind = "os" if top in OS_ROOTS else "tools" if top in TOOL_ROOTS else None
+    if not kind or len(parts) > 2:
+        return None
+    return LABELS[kind].get("" if len(parts) == 1 else parts[1].lower())
+
+
+def _existing(base, name):
+    """real folder name inside base that matches `name` ignoring letter case, else `name`"""
+    try:
+        for d in os.listdir(base):
+            if d.lower() == name.lower() and os.path.isdir(os.path.join(base, d)):
+                return d
+    except OSError:
+        pass
+    return name
+
+
+def plan_moves(root, ready=None):
+    """[(old '/ISO/x.iso', new '/ISO/Linux/x.iso')] for loose files that sit directly in the OS / Tools folder.
+    ready(path) -> bool lets the watcher skip files that are still being copied"""
+    moves, seen = [], set()
+    for kind, d in root_dirs(root).items():
+        base = os.path.join(root, d)
+        names = sorted(os.listdir(base))
+        for f in names:
+            if f in seen or f.startswith(".") or not os.path.isfile(os.path.join(base, f)) or not f.lower().endswith(EXTS):
+                continue
+            if ready is not None and not ready(os.path.join(base, f)):
+                seen.add(f)
+                continue
+            sub = _existing(base, FOLDERS[kind][classify(f, kind)])
+            group = [f] + [x for x in names if x != f and x.lower().startswith(f.lower() + ".")]   # x.iso.sha256 ...
+            for g in group:
+                seen.add(g)
+                moves.append((f"/{d}/{g}", f"/{d}/{sub}/{g}"))
+    return moves
+
+
+def _remap(obj, mapping):
+    """replace every string that equals an old path (any letter case) - ventoy.json keeps working after a move"""
+    if isinstance(obj, str):
+        return mapping.get(obj.lower(), obj)
+    if isinstance(obj, list):
+        return [_remap(x, mapping) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _remap(v, mapping) for k, v in obj.items()}
+    return obj
+
+
+def _load_state(path):
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"image": [], "dir": []}
+    if isinstance(data, list):                      # older versions stored only the image list
+        return {"image": data, "dir": []}
+    return {"image": data.get("image", []), "dir": data.get("dir", [])}
+
+
+def organize(root, a):
+    """sort loose images into sub-folders; returns the number of moved files"""
+    vdir = os.path.join(root, "ventoy")
+    log_f = os.path.join(vdir, "versora-organize-log.json")
+    if getattr(a, "undo", False):
+        return undo_organize(root, log_f, a)
+    found = root_dirs(root)
+    if not found:
+        print("organize: no ISO or Tools folder found in", root, "- nothing to sort")
+        return 0
+    moves = plan_moves(root, getattr(a, "ready", None))
+    todo = []
+    for old, new in moves:
+        src, dst = os.path.join(root, old[1:]), os.path.join(root, new[1:])
+        if os.path.exists(dst):
+            print(f"  skip (target exists): {new}")
+            continue
+        todo.append((old, new))
+    for old, new in todo:
+        print(f"  {old}  ->  {new}")
+    print(f"organize: {len(todo)} file(s) to sort" + (" (dry run, nothing moved)" if a.dry_run else ""))
+    if a.dry_run or not todo:
+        return 0
+    done = []
+    for old, new in todo:
+        src, dst = os.path.join(root, old[1:]), os.path.join(root, new[1:])
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.move(src, dst)
+        done.append([old, new])
+    mapping = {o.lower(): n for o, n in done}
+    jf = os.path.join(vdir, "ventoy.json")
+    if os.path.exists(jf):
+        cfg = json.load(open(jf, encoding="utf-8"))
+        shutil.copy(jf, jf + ".bak")
+        json.dump(_remap(cfg, mapping), open(jf, "w", encoding="utf-8"), indent=4, ensure_ascii=False)
+    state_f = os.path.join(vdir, "versora-aliases.json")
+    if os.path.exists(state_f):
+        st = _load_state(state_f)
+        st["image"] = [mapping.get(x.lower(), x) for x in st["image"]]
+        json.dump(st, open(state_f, "w"))
+    os.makedirs(vdir, exist_ok=True)
+    json.dump(done, open(log_f, "w", encoding="utf-8"), indent=1)
+    print(f"organize: moved {len(done)} file(s). Undo with: versora.py organize {root} --undo")
+    return len(done)
+
+
+def undo_organize(root, log_f, a):
+    if not os.path.exists(log_f):
+        print("organize --undo: nothing to undo (no log found)")
+        return 0
+    done = json.load(open(log_f, encoding="utf-8"))
+    back = []
+    for old, new in done:
+        src, dst = os.path.join(root, new[1:]), os.path.join(root, old[1:])
+        if os.path.exists(src) and not os.path.exists(dst):
+            back.append((src, dst, old, new))
+    for _s, _d, old, new in back:
+        print(f"  {new}  ->  {old}")
+    print(f"organize --undo: {len(back)} file(s) go back" + (" (dry run)" if a.dry_run else ""))
+    if a.dry_run:
+        return 0
+    mapping = {n.lower(): o for _s, _d, o, n in back}
+    for src, dst, _o, _n in back:
+        shutil.move(src, dst)
+        try:
+            os.rmdir(os.path.dirname(src))          # only removes the folder when it is empty
+        except OSError:
+            pass
+    jf = os.path.join(root, "ventoy", "ventoy.json")
+    if os.path.exists(jf) and mapping:
+        cfg = json.load(open(jf, encoding="utf-8"))
+        json.dump(_remap(cfg, mapping), open(jf, "w", encoding="utf-8"), indent=4, ensure_ascii=False)
+    os.remove(log_f)
+    print("run sync again to refresh the menu names")
+    return len(back)
+
+
+def dir_aliases(images):
+    """menu_alias 'dir' entries for every folder with images in it that has a label (ISO -> Operating Systems ...)"""
+    dirs = {}
+    for path, _size in images:
+        parts = path.strip("/").split("/")[:-1]
+        for i in range(1, len(parts) + 1):
+            dirs["/" + "/".join(parts[:i])] = parts[:i]
+    out = []
+    for d, parts in sorted(dirs.items()):
+        label = folder_label(parts)
+        if label:
+            out.append({"dir": d, "alias": label})
+    return out
+
+
 # ------------------------------------------------------------------ sync
 def _human(n):
     for u in ("B", "KB", "MB", "GB", "TB"):
@@ -382,17 +641,26 @@ def sync(root, a):
     vdir = os.path.join(root, "ventoy")
     if not os.path.isdir(vdir):
         sys.exit(f"no 'ventoy' folder in {root} - pass the USB data partition root")
+    if not a.no_organize:
+        organize(root, a)
     jf = os.path.join(vdir, "ventoy.json")
     cfg = json.load(open(jf, encoding="utf-8")) if os.path.exists(jf) else {}
     state_f = os.path.join(vdir, "versora-aliases.json")
-    mine = set(json.load(open(state_f))) if os.path.exists(state_f) else set()
+    mine = _load_state(state_f)
+    mine_img, mine_dir = set(mine["image"]), set(mine["dir"])
 
     images = scan_images(root)
     rows = build_aliases(images, a.order, a.size)
-    manual = [e for e in cfg.get("menu_alias", []) if e.get("image") not in mine]
-    manual_paths = {e.get("image") for e in manual}
+    old_alias = cfg.get("menu_alias", [])
+    manual = [e for e in old_alias if not (e.get("image") in mine_img or e.get("dir") in mine_dir)]
+    manual_paths = {e.get("image") for e in manual if "image" in e}
+    manual_dirs = {e.get("dir") for e in manual if "dir" in e}
+    gen_dirs = [e for e in dir_aliases(images) if e["dir"] not in manual_dirs]
     gen = [{"image": p, "alias": n} for p, n, _ in rows if p not in manual_paths]
-    cfg["menu_alias"] = manual + gen
+    cfg["menu_alias"] = manual + gen_dirs + gen
+    ensure_tree(cfg)
+    for e in gen_dirs:
+        print(f"  folder {e['dir']:52.52s} -> {e['alias']}")
     for p, n, _ in rows:
         print(f"  {os.path.basename(p):60.60s} -> {n}")
     total, used, free = shutil.disk_usage(root)
@@ -403,7 +671,7 @@ def sync(root, a):
     if os.path.exists(jf):
         shutil.copy(jf, jf + ".bak")
     json.dump(cfg, open(jf, "w", encoding="utf-8"), indent=4, ensure_ascii=False)
-    json.dump(sorted(e["image"] for e in gen), open(state_f, "w"))
+    json.dump({"image": sorted(e["image"] for e in gen), "dir": sorted(e["dir"] for e in gen_dirs)}, open(state_f, "w"))
     troot = os.path.join(vdir, "themes")
     for d in sorted(os.listdir(troot)) if os.path.isdir(troot) else []:
         if d.startswith("versora-") and (not a.theme or d.startswith("versora-" + a.theme + "-")):
@@ -470,14 +738,322 @@ def make_theme_blocks(troot, names, variant="standard", default=None):
     return {"theme": blk(variant), "theme_legacy": blk("compact")}, names
 
 
+# ------------------------------------------------------------------ find the USB, automatic mode
+def is_ventoy_root(path):
+    v = os.path.join(path, "ventoy")
+    return os.path.isdir(v) and (os.path.exists(os.path.join(v, "ventoy.json")) or os.path.isdir(os.path.join(v, "themes")))
+
+
+def script_root():
+    """<USB>/ventoy/versora-tools/versora.py -> <USB>"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    up = os.path.dirname(here)
+    if os.path.basename(here).lower() == "versora-tools" and os.path.basename(up).lower() == "ventoy":
+        root = os.path.dirname(up)
+        if is_ventoy_root(root):
+            return root
+    return None
+
+
+def find_roots():
+    """every mounted drive that holds a Ventoy data partition (has a ventoy folder)"""
+    out = []
+    try:
+        if os.name == "nt":
+            import ctypes
+            ctypes.windll.kernel32.SetErrorMode(1)                    # no "insert a disk" pop-ups for empty card readers
+            mask = ctypes.windll.kernel32.GetLogicalDrives()
+            cands = [f"{chr(65 + i)}:\\" for i in range(26) if mask & (1 << i)]
+        else:
+            cands = []
+            for line in open("/proc/mounts"):
+                mnt = line.split()[1].replace("\\040", " ")
+                if mnt.startswith(("/media/", "/run/media/", "/mnt/", "/Volumes/")):
+                    cands.append(mnt)
+            if os.path.isdir("/Volumes"):
+                cands += [os.path.join("/Volumes", d) for d in os.listdir("/Volumes")]
+    except Exception:
+        cands = []
+    for c in cands:
+        try:
+            if is_ventoy_root(c) and c not in out:
+                out.append(c)
+        except OSError:
+            pass
+    return out
+
+
+def resolve_roots(paths):
+    if paths:
+        return paths
+    r = script_root()
+    if r:
+        return [r]
+    found = find_roots()
+    if not found:
+        sys.exit("no Ventoy USB found. Plug it in, or pass the drive: versora.py sync E:\\")
+    return found
+
+
+def make_ready(sizes, settle=20):
+    """True when a file is no longer being copied: size unchanged since the last poll, not modified for `settle`
+    seconds and (Windows) not locked by the copying program"""
+    def ready(path):
+        try:
+            st = os.stat(path)
+        except OSError:
+            return False
+        prev = sizes.get(path)
+        sizes[path] = st.st_size
+        if prev != st.st_size or time.time() - st.st_mtime < settle:
+            return False
+        try:
+            open(path, "rb+").close()
+        except OSError:
+            return False
+        return True
+    return ready
+
+
+def watch(a):
+    """automatic mode: poll for Ventoy USB drives, sort + name new files by itself. Runs until stopped."""
+    import argparse as _ap
+    logf = os.path.join(os.path.expanduser("~"), ".versora-watch.log")
+
+    def log(msg):
+        line = time.strftime("%Y-%m-%d %H:%M:%S ") + msg
+        print(line, flush=True)
+        try:
+            with open(logf, "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+            if os.path.getsize(logf) > 200000:
+                os.replace(logf, logf + ".old")
+        except OSError:
+            pass
+
+    sizes, last, first = {}, {}, set()
+    ready = make_ready(sizes, a.settle)
+    log("Versora watch started (every %ss)" % a.interval)
+    while True:
+        for root in find_roots():
+            ns = _ap.Namespace(dry_run=False, undo=False, no_organize=False, order="name edition version", size=False,
+                               theme=None, ready=ready)
+            try:
+                sig = tuple(scan_images(root))
+                if root not in first or plan_moves(root, ready) or sig != last.get(root):
+                    buf = io.StringIO()
+                    old = sys.stdout
+                    sys.stdout = buf
+                    try:
+                        sync(root, ns)
+                    finally:
+                        sys.stdout = old
+                    moved = sum(1 for ln in buf.getvalue().splitlines() if ln.startswith("organize: moved"))
+                    first.add(root)
+                    last[root] = tuple(scan_images(root))
+                    log(f"synced {root} ({len(last[root])} images" + (", files sorted" if moved else "") + ")")
+            except BaseException as e:                                  # never die: the USB may be unplugged mid-copy
+                if isinstance(e, KeyboardInterrupt):
+                    raise
+                log(f"{root}: {e.__class__.__name__}: {e}")
+        if a.once:
+            return
+        time.sleep(a.interval)
+
+
+# ------------------------------------------------------------------ settings (saved for every boot)
+RES_RE = re.compile(r"^(max|\d{3,4}x\d{3,4})$")
+COMMON_RES = ["1920x1080", "1366x768", "1600x900", "1440x900", "1280x1024", "1280x800", "1024x768", "2560x1440", "3840x2160", "max"]
+SETTINGS_FILE = "versora-settings.json"      # kept in ventoy/ so `theme` and `settings` never forget each other
+
+
+def _theme_of(path):
+    m = re.search(r"/versora-([a-z]+?)(?:-compact|-large|-xlarge)?(?:-v[\d.]+)?/theme\.txt$", path or "")
+    return m.group(1) if m else None
+
+
+def _variant_of(path):
+    m = re.search(r"/versora-[a-z]+?(-compact|-large|-xlarge)?(?:-v[\d.]+)?/theme\.txt$", path or "")
+    return {"-compact": "compact", "-large": "large", "-xlarge": "xlarge"}.get(m.group(1) if m else None, "standard")
+
+
+def _theme_files(cfg, key="theme"):
+    f = cfg.get(key, {}).get("file", [])
+    return [f] if isinstance(f, str) else list(f)
+
+
+def get_control(cfg, key):
+    for e in cfg.get("control", []):
+        if key in e:
+            return e[key]
+    return None
+
+
+def set_control(cfg, key, value):
+    ctl = cfg.setdefault("control", [])
+    for e in ctl:
+        if key in e:
+            if value is None:
+                ctl.remove(e)
+            else:
+                e[key] = str(value)
+            return
+    if value is not None:
+        ctl.append({key: str(value)})
+
+
+def ensure_tree(cfg):
+    """folders (Operating Systems > Linux ...) only show in Ventoy's tree view: switch it on when nothing is set"""
+    if get_control(cfg, "VTOY_DEFAULT_MENU_MODE") is None:
+        set_control(cfg, "VTOY_DEFAULT_MENU_MODE", "1")
+
+
+def gfx_first(res, current):
+    """put the wanted resolution first; GRUB takes the first mode the screen offers, the rest stay as fallback"""
+    if res == "max":
+        return "max"
+    rest = [m for m in str(current).split(",") if m and m != res and m != "max"]
+    return ",".join([res] + rest)
+
+
+def apply_prefs(cfg, prefs, troot):
+    """write the saved choices into the ventoy.json dict (theme, resolution, menu mode, language, keyboard, timeout)"""
+    files = _theme_files(cfg)
+    names = [n for n in (_theme_of(f) for f in files) if n]
+    cur_default = None
+    if len(files) > 1:
+        i = int(cfg.get("theme", {}).get("default_file", 1)) - 1
+        cur_default = _theme_of(files[i]) if 0 <= i < len(files) else None
+    want, variant = prefs.get("theme"), prefs.get("variant")
+    if want or variant:
+        found = scan_themes(troot)
+        if want and want not in found:
+            sys.exit(f"theme '{want}' not found in {troot} (have: {', '.join(sorted(found)) or 'none'})")
+        if want and want not in names:
+            names = [n for n in THEME_ORDER if n in found]
+        blocks, _ = make_theme_blocks(troot, names or ["all"], variant or (_variant_of(files[0]) if files else "standard"),
+                                      want or cur_default)
+        cfg.update(blocks)
+    res = prefs.get("resolution")
+    if res:
+        for key in ("theme", "theme_legacy"):
+            if key in cfg:
+                cfg[key]["gfxmode"] = gfx_first(res, cfg[key].get("gfxmode", ""))
+    if prefs.get("menu_mode"):
+        set_control(cfg, "VTOY_DEFAULT_MENU_MODE", "1" if prefs["menu_mode"] == "tree" else "0")
+    if prefs.get("language"):
+        set_control(cfg, "VTOY_MENU_LANGUAGE", prefs["language"])
+    if prefs.get("keyboard"):
+        set_control(cfg, "VTOY_DEFAULT_KBD_LAYOUT", prefs["keyboard"])
+    if "timeout" in prefs:
+        set_control(cfg, "VTOY_MENU_TIMEOUT", None if prefs["timeout"] in (None, "off") else prefs["timeout"])
+    return cfg
+
+
+def read_current(cfg):
+    files = _theme_files(cfg)
+    default = None
+    if files:
+        i = int(cfg.get("theme", {}).get("default_file", 1)) - 1 if len(files) > 1 else 0
+        default = _theme_of(files[i]) if 0 <= i < len(files) else None
+    gfx = str(cfg.get("theme", {}).get("gfxmode", "")).split(",")[0] or None
+    mode = get_control(cfg, "VTOY_DEFAULT_MENU_MODE")
+    return {"theme": default, "resolution": gfx, "variant": _variant_of(files[0]) if files else None,
+            "menu_mode": {"1": "tree", "0": "list"}.get(mode), "language": get_control(cfg, "VTOY_MENU_LANGUAGE"),
+            "keyboard": get_control(cfg, "VTOY_DEFAULT_KBD_LAYOUT"), "timeout": get_control(cfg, "VTOY_MENU_TIMEOUT") or "off"}
+
+
+def _ask(label, cur, choices=None):
+    hint = f" [{'/'.join(choices)}]" if choices else ""
+    try:
+        v = input(f"  {label}{hint} (now: {cur or 'default'}, Enter = keep): ").strip()
+    except EOFError:
+        return None
+    return v or None
+
+
+def ask_settings(cur, found):
+    print("Boot menu settings. They are saved in ventoy.json and used at EVERY boot.\n")
+    out = {}
+    for key, label, choices in (("theme", "Theme", [n for n in THEME_ORDER if n in found] or None),
+                                ("resolution", "Resolution", COMMON_RES),
+                                ("menu_mode", "Menu mode", ["tree", "list"]),
+                                ("language", "Language code, for example en_US", None),
+                                ("keyboard", "Keyboard layout, for example QWERTY_USA", None),
+                                ("timeout", "Auto-boot timeout in seconds, or off", None)):
+        v = _ask(label, cur.get(key), choices)
+        if v:
+            out[key] = v.lower() if key in ("theme", "menu_mode") else v
+    return out
+
+
+def check_prefs(p):
+    if p.get("resolution") and not RES_RE.match(p["resolution"]):
+        sys.exit(f"resolution must look like 1920x1080 or max, got '{p['resolution']}'")
+    if p.get("menu_mode") and p["menu_mode"] not in ("tree", "list"):
+        sys.exit("menu mode must be tree or list")
+    if p.get("variant") and p["variant"] not in SUFFIX:
+        sys.exit("variant must be one of: " + ", ".join(sorted(SUFFIX)))
+    if p.get("timeout") not in (None, "off") and not str(p["timeout"]).isdigit():
+        sys.exit("timeout must be a number of seconds or off")
+    return p
+
+
+def load_prefs(vdir):
+    try:
+        return json.load(open(os.path.join(vdir, SETTINGS_FILE), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def settings(root, a):
+    vdir = os.path.join(root, "ventoy")
+    if not os.path.isdir(vdir):
+        sys.exit(f"no 'ventoy' folder in {root}")
+    jf = os.path.join(vdir, "ventoy.json")
+    cfg = json.load(open(jf, encoding="utf-8")) if os.path.exists(jf) else {}
+    troot = os.path.join(vdir, "themes")
+    cur = read_current(cfg)
+    new = {k: v for k, v in {"theme": a.theme, "resolution": a.resolution, "variant": a.variant, "menu_mode": a.menu_mode,
+                             "language": a.language, "keyboard": a.keyboard, "timeout": a.timeout}.items() if v}
+    if not new:
+        if sys.stdin.isatty():
+            new = ask_settings(cur, scan_themes(troot))
+        else:
+            print("current settings:")
+            for k, v in cur.items():
+                print(f"  {k:11s} {v or 'default'}")
+            return
+    if not new:
+        print("nothing changed")
+        return
+    prefs = check_prefs({**load_prefs(vdir), **new})
+    apply_prefs(cfg, prefs, troot)
+    print("saved for every boot: " + ", ".join(f"{k}={v}" for k, v in new.items()))
+    if a.dry_run:
+        print("dry run: nothing written")
+        return
+    if os.path.exists(jf):
+        shutil.copy(jf, jf + ".bak")
+    json.dump(cfg, open(jf, "w", encoding="utf-8"), indent=4, ensure_ascii=False)
+    json.dump(prefs, open(os.path.join(vdir, SETTINGS_FILE), "w", encoding="utf-8"), indent=2)
+    print("written:", jf, "(backup: ventoy.json.bak)")
+
+
 def set_theme(root, name, variant, default, dry):
     vdir = os.path.join(root, "ventoy")
     if not os.path.isdir(vdir):
         sys.exit(f"no 'ventoy' folder in {root}")
-    blocks, names = make_theme_blocks(os.path.join(vdir, "themes"), [name], variant, default)
+    troot = os.path.join(vdir, "themes")
+    blocks, names = make_theme_blocks(troot, [name], variant, default)
     jf = os.path.join(vdir, "ventoy.json")
     cfg = json.load(open(jf, encoding="utf-8")) if os.path.exists(jf) else {}
     cfg.update(blocks)
+    prefs = load_prefs(vdir)
+    prefs.pop("theme", None)                      # the command line decides the theme and the scale this time
+    prefs.pop("variant", None)
+    apply_prefs(cfg, prefs, troot)                # resolution, language ... stay as the user saved them
+    ensure_tree(cfg)
     print(f"themes: {', '.join(names)}  |  UEFI: {variant}, legacy BIOS: compact  |  {len(blocks['theme']['fonts'])} fonts")
     if dry:
         print("dry run: nothing written")
@@ -485,19 +1061,38 @@ def set_theme(root, name, variant, default, dry):
     if os.path.exists(jf):
         shutil.copy(jf, jf + ".bak")
     json.dump(cfg, open(jf, "w", encoding="utf-8"), indent=4, ensure_ascii=False)
+    if os.path.exists(os.path.join(vdir, SETTINGS_FILE)):          # keep the saved choices in step with this command
+        saved = load_prefs(vdir)
+        saved["variant"] = variant
+        start = default if default in names else (names[0] if len(names) == 1 else None)
+        if start:
+            saved["theme"] = start
+        else:
+            saved.pop("theme", None)
+        json.dump(saved, open(os.path.join(vdir, SETTINGS_FILE), "w", encoding="utf-8"), indent=2)
     print("written:", jf, "(backup: ventoy.json.bak)")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["names", "sync", "theme", "selftest"])
+    ap.add_argument("cmd", choices=["names", "sync", "organize", "settings", "theme", "watch", "selftest"])
     ap.add_argument("paths", nargs="*")
     ap.add_argument("--order", default="name edition version")
     ap.add_argument("--size", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--theme")
-    ap.add_argument("--variant", default="standard", choices=sorted(SUFFIX), help="theme command: UI size for UEFI")
+    ap.add_argument("--no-organize", action="store_true", help="sync: do not sort files into folders first")
+    ap.add_argument("--undo", action="store_true", help="organize: put the files of the last run back")
+    ap.add_argument("--theme", help="sync: only this theme's stats | settings: theme that starts")
+    ap.add_argument("--variant", choices=sorted(SUFFIX), help="theme/settings: UI size for UEFI (default standard)")
     ap.add_argument("--default", help="theme command: theme that starts first, e.g. clay")
+    ap.add_argument("--resolution", help="settings: 1920x1080 (or any other) or max")
+    ap.add_argument("--menu-mode", choices=["tree", "list"], help="settings: folders (tree) or one flat list")
+    ap.add_argument("--language", help="settings: menu language code, e.g. en_US")
+    ap.add_argument("--keyboard", help="settings: keyboard layout, e.g. QWERTY_USA")
+    ap.add_argument("--timeout", help="settings: seconds until the first entry boots, or off")
+    ap.add_argument("--interval", type=int, default=15, help="watch: seconds between checks (default 15)")
+    ap.add_argument("--settle", type=int, default=20, help="watch: a new file must be unchanged this many seconds (default 20)")
+    ap.add_argument("--once", action="store_true", help="watch: check once and stop")
     a = ap.parse_args()
     if a.cmd == "selftest":
         sys.exit(1 if selftest() else 0)
@@ -508,13 +1103,29 @@ def main():
                 print(f"{os.path.basename(f)}  ->  {parse_name(f, a.order)}")
         return
     if a.cmd == "theme":
-        if len(a.paths) != 2:
-            sys.exit("usage: versora.py theme <fusion|midnight|graphite|verdant|clay|liquid|all> <USB drive>")
-        set_theme(a.paths[1], a.paths[0].lower(), a.variant, a.default, a.dry_run)
+        if len(a.paths) not in (1, 2):
+            sys.exit("usage: versora.py theme <fusion|midnight|graphite|verdant|clay|liquid|all> [USB drive]")
+        for r in resolve_roots(a.paths[1:]):
+            set_theme(r, a.paths[0].lower(), a.variant or "standard", a.default, a.dry_run)
         return
-    if len(a.paths) != 1:
-        sys.exit("sync needs one argument: the USB drive root, e.g. E:\\")
-    sync(a.paths[0], a)
+    if a.cmd == "watch":
+        try:
+            watch(a)
+        except KeyboardInterrupt:
+            pass
+        return
+    roots = resolve_roots(a.paths)
+    if a.cmd == "settings" and len(roots) > 1:
+        sys.exit("more than one Ventoy USB found, pass the drive: versora.py settings E:\\")
+    for r in roots:
+        if len(roots) > 1 or not a.paths:
+            print(f"== {r}")
+        if a.cmd == "organize":
+            organize(r, a)
+        elif a.cmd == "settings":
+            settings(r, a)
+        else:
+            sync(r, a)
 
 
 if __name__ == "__main__":

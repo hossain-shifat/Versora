@@ -138,6 +138,9 @@ The same flow works in all six themes.
 - **9-slice ready.** Panels, rows, buttons and tags come pre-cut into nine pieces for any size.
 - **Consistent branding.** A custom Versora mark with a matching logo and icon for every theme.
 - **Name parser.** `tools/versora.py` turns long ISO file names into clean menu names, for example `Windows11_Client_x64_26h6.iso` becomes `Windows 11 26H6`.
+- **AutoSync.** Run `ventoy/versora-tools/setup.bat` once. After that, files you copy into `ISO` and `Tools` sort and name themselves. See [SETUP.md](SETUP.md).
+- **Automatic folders.** Drop every ISO loose into `ISO` and every tool loose into `Tools`; `versora.py sync` sorts them into `Linux`, `Windows`, `BSD`, `Other` and `Live OS`, `Applications`, `Other`, and the menu shows **Operating Systems**, **Linux**, **Windows**, **Live OS** and so on. See [Automatic folders](#-automatic-folders-operating-systems-and-tools).
+- **Settings that stay.** `versora.py settings` saves theme, resolution, menu mode, language, keyboard and timeout for every next boot. See [Save your settings](#-save-your-settings-for-every-boot).
 - **Live drive stats.** `versora.py sync` writes real used, free and total space, the image count and the file system into the theme and redraws the ring gauges.
 - **One layout for every resolution.** Components are anchored to the screen edges and centre, so a single theme folder fits 1024x768 up to 4K. The header sits in the top corners, the controls and the drive stats in the bottom corners, and the menu box in the centre.
 - **Clean theme picker.** All six themes are installed together. **F5 > Theme Select** lists only the six theme names; the screen size is changed on Ventoy's own **F5 > Resolution Configuration** page.
@@ -173,13 +176,21 @@ USB drive
 │       ├── versora-verdant/
 │       ├── versora-clay/
 │       └── versora-liquid/
-├── Operating Systems/
-│   ├── ubuntu-24.04-desktop-amd64.iso
-│   └── debian-12-netinst.iso
+├── ISO/                           (shown as "Operating Systems")
+│   ├── Linux/
+│   │   ├── ubuntu-24.04-desktop-amd64.iso
+│   │   └── debian-12-netinst.iso
+│   └── Windows/
+│       └── Win11_24H2_English_x64.iso
 └── Tools/
-    ├── gparted-live.iso
-    └── memtest86plus.iso
+    ├── Live OS/
+    │   └── hirenpe.iso
+    └── Applications/
+        ├── gparted-live.iso
+        └── memtest86plus.iso
 ```
+
+You do not have to create the sub-folders yourself: copy the files loose into `ISO` and `Tools`, then run `versora.py sync` once. See [Automatic folders](#-automatic-folders-operating-systems-and-tools).
 
 5. **Boot** the USB. The folders appear in the menu. If you see a flat list instead, press **F3** to switch to tree view.
 
@@ -249,7 +260,7 @@ USB drive (first partition)
 
 ### Choose a theme
 
-Press **F5** (Tools) in the Ventoy menu and open **Theme Select**. It lists the six theme names; pick one. The choice applies at once. To make a theme start every time, set `"default_file"` in both blocks, or use the command line:
+Press **F5** (Tools) in the Ventoy menu and open **Theme Select**. It lists the six theme names; pick one. The choice applies at once, but only for that boot: Ventoy forgets everything chosen in the F5 menu when the PC restarts (see [Save your settings](#-save-your-settings-for-every-boot)). To make a theme start every time, use `versora.py settings --theme clay`, set `"default_file"` in both blocks, or use the command line:
 
 ```bash
 python tools/versora.py theme all E:\ --default clay     # all six listed, Clay starts first
@@ -338,6 +349,8 @@ These are emulator runs of a real Ventoy install (MBR layout), not real hardware
 - **"ventoy_grub.cfg NOT exist" appears.** That is Ventoy's own message for the **F6** key (Ext menu). It only means you have no optional `ventoy/ventoy_grub.cfg`. It is not an error of the theme and can be ignored.
 - **The controls overlap or look cramped.** The screen is narrower than the UI scale allows (for example `standard` on 1280x720). Use `--variant compact`, or open **F5 > Resolution Configuration** and pick a bigger resolution.
 - **The controls look small on a Full HD or 4K screen.** Use a bigger scale: `python tools/versora.py theme all E:\ --variant large` (`xlarge` for 4K).
+- **My F5 changes (theme, resolution) are gone after a restart.** That is how Ventoy works: the F5 menu only changes the current boot and Ventoy's GRUB cannot write to the USB. Save them once on the PC with `python tools/versora.py settings <USB drive>`, see [Save your settings](#-save-your-settings-for-every-boot).
+- **Files are not in folders / the folder shows as `[ISO]`.** Run `python tools/versora.py sync <USB drive>`. Folder names and sorting are done there, see [Automatic folders](#-automatic-folders-operating-systems-and-tools).
 - **Menu names are the long file names.** Run `python tools/versora.py sync <USB drive>`, see [Clean OS names](#-clean-os-names-name-parser).
 - **Used / free numbers show `--` and "run sync".** GRUB cannot read the disk, so `sync` writes the numbers into the themes. On Windows double-click `tools/sync.bat`, type the USB drive letter, done. On Linux/macOS run `tools/sync.sh /path/to/usb`. Run it again after adding ISOs.
 
@@ -371,7 +384,8 @@ python tools/versora.py sync /media/you/Ventoy
 
 `sync` does the following:
 
-- Scans the USB for `.iso`, `.wim`, `.img`, `.vhd(x)`, `.efi` and `.vtoy` files and writes a `menu_alias` entry for each one.
+- Sorts loose files of the `ISO` and `Tools` folders into sub-folders first (see [Automatic folders](#-automatic-folders-operating-systems-and-tools)). Use `--no-organize` to skip this.
+- Scans the USB for `.iso`, `.wim`, `.img`, `.vhd(x)`, `.efi` and `.vtoy` files and writes a `menu_alias` entry for each one, and a folder name (`dir` alias) for `ISO`, `Tools` and their sub-folders.
 - Keeps every alias you wrote by hand and saves a `ventoy.json.bak` backup before it writes.
 - Updates **used, free, total, image count and file system** in every installed Versora theme and redraws the ring gauges (rings need `pip install pillow`). Run it again after adding images, because GRUB cannot read the disk by itself.
 
@@ -383,6 +397,7 @@ python tools/versora.py sync /media/you/Ventoy
 | `--order "name version edition"` | `Ubuntu 24.04.1 Desktop` instead of `Ubuntu Desktop 24.04.1` |
 | `--size` | Add the file size to each name |
 | `--theme fusion` | Update the stats of one theme only |
+| `--no-organize` | Do not sort files into folders first |
 
 </div>
 
@@ -390,6 +405,61 @@ Run the parser tests with `python -m unittest discover -s tools/tests`. Names it
 
 > **Note**
 > Ventoy menu rows contain only an icon and a name, so the per-row size and type columns of the design are not shown in the boot menu. The breadcrumb text and the first look of the stat rings are static until you run `sync`.
+
+### 🤖 AutoSync (no manual run)
+
+Run **`setup.bat`** once (Windows, in `ventoy\versora-tools` on the USB). A small hidden helper then starts with Windows, finds the Ventoy USB by itself, waits until a copy has finished and runs the sorting and naming described below. Linux/macOS: `nohup ventoy/versora-tools/autosync.sh &`. Turn off: `autosync-uninstall.ps1`. Step-by-step guide: [SETUP.md](SETUP.md).
+
+The helper scripts install into `ventoy/versora-tools/`, never into a root `tools` folder, so they cannot mix with your own `Tools` folder of ISOs. The USB drive letter is optional in every command: `versora.py sync` finds it.
+
+### 🗂 Automatic folders (Operating Systems and Tools)
+
+Ventoy shows the folders that really exist on the USB and has no virtual folders, so the sorting is done on your computer. Put everything loose in two folders:
+
+| You copy to | The tool creates and fills | The menu shows |
+|:---|:---|:---|
+| `ISO/` | `ISO/Linux`, `ISO/Windows`, `ISO/BSD`, `ISO/Other` | **Operating Systems** > Linux, Windows, BSD, Other |
+| `Tools/` | `Tools/Live OS`, `Tools/Applications`, `Tools/Other` | **Tools** > Live OS, Applications, Other |
+
+```bash
+python tools/versora.py sync E:\                 # sort + clean names + folder names + stats (Windows: tools/sync.bat)
+python tools/versora.py organize E:\ --dry-run   # only preview what would move
+python tools/versora.py organize E:\ --undo      # put the files of the last run back
+```
+
+- **Live OS** holds full bootable systems (Hiren's BootCD PE, Sergei Strelec, Medicat, Tails, SystemRescue, Kali, Puppy ...). **Applications** holds single-purpose tools (Clonezilla, GParted, Memtest86+, Rescuezilla, Macrium, DBAN ...). Anything it does not recognise goes to `Other`.
+- Only files **directly** inside `ISO` and `Tools` are moved. Files already in a sub-folder, and other folders such as `Backups`, are never touched. Nothing is overwritten.
+- Checksum files next to an image (`name.iso.sha256`) move with it, and every path in `ventoy.json` (`auto_install`, `persistence`, `menu_alias` ...) is updated to the new place.
+- Folder names such as **Operating Systems** are written as `menu_alias` `dir` entries, so `ISO` stays a plain folder on the USB. Folder aliases show in tree view (`VTOY_DEFAULT_MENU_MODE` = `1`).
+- Run `sync` again after adding new files.
+
+### 💾 Save your settings for every boot
+
+Ventoy keeps whatever you choose in **F5** (theme, resolution, language, keyboard) only until the PC restarts, and its GRUB has no command that can write to the USB, so a boot menu cannot save a choice by itself. What Ventoy does read at **every** boot is `ventoy/ventoy.json`, so Versora writes your choices there from your computer:
+
+```bash
+python tools/versora.py settings E:\                       # asks one question per setting, Enter keeps the value
+python tools/versora.py settings E:\ --theme clay --resolution 1920x1080
+python tools/versora.py settings E:\ --menu-mode tree --language en_US --keyboard QWERTY_USA --timeout off
+```
+
+On Windows double-click `tools/settings.bat`, on Linux/macOS run `tools/settings.sh /path/to/usb`.
+
+<div align="center">
+
+| Option | Effect |
+|:---:|:---:|
+| `--theme clay` | Theme that starts (fusion, midnight, graphite, verdant, clay, liquid) |
+| `--resolution 1920x1080` | Preferred screen mode, or `max`. Other modes stay as fallback if the screen lacks it |
+| `--variant large` | UI scale for UEFI: standard, compact, large, xlarge |
+| `--menu-mode tree` | Folders (`tree`) or one flat list (`list`) |
+| `--language en_US` | Ventoy menu language (`VTOY_MENU_LANGUAGE`) |
+| `--keyboard QWERTY_USA` | Keyboard layout (`VTOY_DEFAULT_KBD_LAYOUT`) |
+| `--timeout 10` / `off` | Seconds until the first entry boots by itself, or never |
+
+</div>
+
+The choices are also kept in `ventoy/versora-settings.json`, so `theme` and `sync` never undo them. A backup `ventoy.json.bak` is written each time. You can still use **F5** during a boot to try a theme or resolution; the saved value returns at the next boot.
 
 ### Rebuild the themes
 
@@ -490,6 +560,12 @@ GRUB cannot blur what is behind a panel. The blur is baked into the background i
 
 **The menu looks small or large on my screen.**
 Any resolution works, the layout is anchored to the screen edges. Only the size of the controls depends on the screen: use the `compact`, `standard`, `large` or `xlarge` scale, see [Screen layout and resolution](#screen-layout-and-resolution).
+
+**Why does Ventoy not remember what I picked in F5?**
+Ventoy's F5 menu changes the running boot only, and its GRUB cannot write to the USB. Run `python tools/versora.py settings <USB drive>` on your computer to save the choices, see [Save your settings](#-save-your-settings-for-every-boot).
+
+**Can the menu group my ISOs by Linux / Windows without me moving files?**
+Ventoy only shows real folders, so `versora.py sync` creates them and moves the files for you, see [Automatic folders](#-automatic-folders-operating-systems-and-tools).
 
 **My folders show as a flat list.**
 Press **F3** in the menu to switch to tree view, or set `VTOY_DEFAULT_MENU_MODE` to `1` as shown above.
