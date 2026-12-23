@@ -632,7 +632,15 @@ If Versora makes your boot menu better, consider giving it a ⭐
 
 ## File names
 
-`sync` and AutoSync rename each `.iso` to its parsed name, for example `ubuntu-26.10-desktop-amd64.iso` becomes `Ubuntu, 26.10, Desktop.iso`. The boot menu adds the size. Original names are kept in `ventoy/versora-names.json`.
+`sync` and AutoSync rename each `.iso` to its parsed name, for example `ubuntu-26.10-desktop-amd64.iso` becomes `Ubuntu 26.10 Desktop.iso`. The boot menu adds the size. Original names are kept in `ventoy/versora-names.json`.
 
 - `sync --keep-names` leaves file names alone.
 - `organize --undo` restores the original names and places. Turn AutoSync off first.
+
+## After copying the `ventoy` folder to the USB
+
+Copying gives the themes and the named F5 theme list. File names, menu names with sizes and the USB stat cards come from the PC: double-click `ventoy\Versora-Update.bat` (needs Python 3).
+
+## Menu table and icons
+
+Rows are padded into NAME, VERSION, EDITION and SIZE columns with the theme’s monospace font. Icons come from `ventoy/versora-icons`.

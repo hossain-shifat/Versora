@@ -5,6 +5,9 @@
         },
         {
             "VTOY_FILT_DOT_UNDERSCORE_FILE": "1"
+        },
+        {
+            "VTOY_F5_CMD": "configfile $vt_plugin_path/ventoy/versora_f5.cfg"
         }
     ],
     "theme": {
@@ -139,30 +142,6 @@
             "/ventoy/themes/fonts/VSliqvalue-13.pf2"
         ]
     },
-    "menu_class": [
-        {
-            "key": "ubuntu",
-            "class": "ubuntu"
-        },
-        {
-            "key": "deepin",
-            "class": "deepin"
-        },
-        {
-            "dir": "rhel",
-            "class": "red-hat"
-        }
-    ],
-    "menu_alias": [
-        {
-            "image": "/ISO/MX-19.1_x64.iso",
-            "alias": "MX 19.1 ISO file For me"
-        },
-        {
-            "image": "/cn_windows_10_enterprise_ltsc_2019_x64_dvd_9c09ff24.iso",
-            "alias": "我的 Windows 10 系统"
-        }
-    ],
     "auto_install": [
         {
             "image": "/ISO/cn_windows_10.iso",

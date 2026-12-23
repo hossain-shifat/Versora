@@ -37,7 +37,7 @@ Why settings is a PC-side command: Ventoy's F5 menu changes only live in memory 
 has no command that can write to the USB. The values are therefore written into ventoy/ventoy.json, which Ventoy
 reads at every boot.
 """
-import argparse, io, json, os, re, shutil, sys, time
+import argparse, glob, io, json, os, re, shutil, sys, time
 
 EXTS = (".iso", ".wim", ".img", ".vhd", ".vhdx", ".efi", ".vtoy")
 
@@ -124,20 +124,11 @@ def _is_junk(t):
 
 
 def _compose(name, edition, version, order):
-    """'Name, Version, Edition' (empty parts are left out; the size is added later as the last part)"""
-    w = re.fullmatch(r"(Windows(?: Server)?) (\S+)", name)        # "Windows 11" -> name Windows, version 11
-    if w:
-        name, version = w.group(1), " ".join(x for x in (w.group(2), version) if x)
-    parts = [name]
-    for key in order.split()[1:]:
-        if key == "edition" and edition:
-            parts.append(" ".join(edition))
-        if key == "version" and version:
-            parts.append(version)
-    return ", ".join(parts)
+    """three tab separated fields: name, version, edition (the menu shows them as columns)"""
+    return "\t".join((name, version or "", " ".join(edition or [])))
 
 
-def parse_name(filename, order="name version edition"):
+def _parse_raw(filename, order="name version edition"):
     """'Windows11_Client_x64_26h6.iso' -> 'Windows 11 26H6'"""
     base = os.path.basename(filename.replace("\\", "/"))
     stem = base
@@ -276,61 +267,61 @@ def arch_of(filename):
 
 
 TESTS = [
-    ("Windows11_Client_x64_26h6.iso", "Windows, 11 26H6"),
-    ("Win11_24H2_English_x64.iso", "Windows, 11 24H2"),
-    ("Windows11_Client_x64_en-gb_26300_9457.iso", "Windows, 11 26300.9457, Client"),
-    ("Win10_22H2_English_x64v1.iso", "Windows, 10 22H2"),
-    ("en-us_windows_11_consumer_editions_version_24h2_x64_dvd_abc123.iso", "Windows, 11 24H2"),
-    ("Windows_Server_2022_x64.iso", "Windows Server, 2022"),
-    ("SW_DVD9_Win_Pro_10_22H2_64BIT_English_Pro_Ent_EDU_N_MLF_X23-12345.ISO", "Windows, 10 22H2, Pro"),
-    ("ubuntu-24.04.1-desktop-amd64.iso", "Ubuntu, 24.04.1, Desktop"),
-    ("ubuntu-22.04.3-live-server-amd64.iso", "Ubuntu, 22.04.3, Server"),
-    ("Fedora-Workstation-Live-x86_64-40-1.14.iso", "Fedora, 40, Workstation"),
-    ("archlinux-2025.01.01-x86_64.iso", "Arch Linux, 2025.01.01"),
-    ("debian-12.5.0-amd64-netinst.iso", "Debian, 12.5.0, Netinst"),
-    ("kali-linux-2024.1-installer-amd64.iso", "Kali Linux, 2024.1, Installer"),
-    ("kali-linux-2024.1-live-amd64.iso", "Kali Linux, 2024.1, Live"),
-    ("linuxmint-21.3-cinnamon-64bit.iso", "Linux Mint, 21.3, Cinnamon"),
-    ("clonezilla-live-3.1.2-9-amd64.iso", "Clonezilla, 3.1.2, Live"),
-    ("proxmox-ve_8.2-1.iso", "Proxmox VE, 8.2"),
-    ("pop-os_22.04_amd64_intel_21.iso", "Pop!_OS, 22.04"),
-    ("manjaro-kde-23.1.3-240113-linux66.iso", "Manjaro, 23.1.3, KDE"),
-    ("rocky-9.3-x86_64-dvd.iso", "Rocky Linux, 9.3"),
-    ("AlmaLinux-9.3-x86_64-dvd.iso", "AlmaLinux, 9.3"),
-    ("CentOS-Stream-9-latest-x86_64-dvd1.iso", "CentOS Stream, 9"),
-    ("Zorin-OS-17-Core-64-bit.iso", "Zorin OS, 17, Core"),
+    ("Windows11_Client_x64_26h6.iso", "Windows 11 26H6"),
+    ("Win11_24H2_English_x64.iso", "Windows 11 24H2"),
+    ("Windows11_Client_x64_en-gb_26300_9457.iso", "Windows 11 26300.9457 Client"),
+    ("Win10_22H2_English_x64v1.iso", "Windows 10 22H2"),
+    ("en-us_windows_11_consumer_editions_version_24h2_x64_dvd_abc123.iso", "Windows 11 24H2"),
+    ("Windows_Server_2022_x64.iso", "Windows Server 2022"),
+    ("SW_DVD9_Win_Pro_10_22H2_64BIT_English_Pro_Ent_EDU_N_MLF_X23-12345.ISO", "Windows 10 22H2 Pro"),
+    ("ubuntu-24.04.1-desktop-amd64.iso", "Ubuntu 24.04.1 Desktop"),
+    ("ubuntu-22.04.3-live-server-amd64.iso", "Ubuntu 22.04.3 Server"),
+    ("Fedora-Workstation-Live-x86_64-40-1.14.iso", "Fedora 40 Workstation"),
+    ("archlinux-2025.01.01-x86_64.iso", "Arch Linux 2025.01.01"),
+    ("debian-12.5.0-amd64-netinst.iso", "Debian 12.5.0 Netinst"),
+    ("kali-linux-2024.1-installer-amd64.iso", "Kali Linux 2024.1 Installer"),
+    ("kali-linux-2024.1-live-amd64.iso", "Kali Linux 2024.1 Live"),
+    ("linuxmint-21.3-cinnamon-64bit.iso", "Linux Mint 21.3 Cinnamon"),
+    ("clonezilla-live-3.1.2-9-amd64.iso", "Clonezilla 3.1.2 Live"),
+    ("proxmox-ve_8.2-1.iso", "Proxmox VE 8.2"),
+    ("pop-os_22.04_amd64_intel_21.iso", "Pop!_OS 22.04"),
+    ("manjaro-kde-23.1.3-240113-linux66.iso", "Manjaro 23.1.3 KDE"),
+    ("rocky-9.3-x86_64-dvd.iso", "Rocky Linux 9.3"),
+    ("AlmaLinux-9.3-x86_64-dvd.iso", "AlmaLinux 9.3"),
+    ("CentOS-Stream-9-latest-x86_64-dvd1.iso", "CentOS Stream 9"),
+    ("Zorin-OS-17-Core-64-bit.iso", "Zorin OS 17 Core"),
     ("openSUSE-Tumbleweed-DVD-x86_64-Snapshot20240101.iso", "openSUSE Tumbleweed"),
-    ("Tails-amd64-6.0.img", "Tails, 6.0"),
-    ("gparted-live-1.5.0-6-amd64.iso", "GParted Live, 1.5.0"),
-    ("TrueNAS-SCALE-24.04.0.iso", "TrueNAS SCALE, 24.04.0"),
-    ("Windows.XP.SP3.iso", "Windows, XP, SP3"),
-    ("en_windows_7_ultimate_with_sp1_x64_dvd_u_677332.iso", "Windows, 7, Ultimate SP1"),
-    ("en-us_windows_10_enterprise_ltsc_2021_x64_dvd_d289cf96.iso", "Windows, 10 2021, Enterprise LTSC"),
-    ("SW_DVD9_Win_Server_STD_CORE_2019_64Bit_English_DC_STD_MLF_X21-96581.ISO", "Windows Server, 2019"),
-    ("Win8.1_English_x64.iso", "Windows, 8.1"),
+    ("Tails-amd64-6.0.img", "Tails 6.0"),
+    ("gparted-live-1.5.0-6-amd64.iso", "GParted Live 1.5.0"),
+    ("TrueNAS-SCALE-24.04.0.iso", "TrueNAS SCALE 24.04.0"),
+    ("Windows.XP.SP3.iso", "Windows XP SP3"),
+    ("en_windows_7_ultimate_with_sp1_x64_dvd_u_677332.iso", "Windows 7 Ultimate SP1"),
+    ("en-us_windows_10_enterprise_ltsc_2021_x64_dvd_d289cf96.iso", "Windows 10 2021 Enterprise LTSC"),
+    ("SW_DVD9_Win_Server_STD_CORE_2019_64Bit_English_DC_STD_MLF_X21-96581.ISO", "Windows Server 2019"),
+    ("Win8.1_English_x64.iso", "Windows 8.1"),
     ("hirenpe.iso", "Hiren's BootCD PE"),
     ("HBCD_PE_x64.iso", "Hiren's BootCD PE"),
     ("Hirens.BootCD.PE.x64.iso", "Hiren's BootCD PE"),
-    ("Strelec WinPE 11.iso", "Sergei Strelec, 11, WinPE"),
-    ("SergeiStrelec_x64_v2024.04.iso", "Sergei Strelec, 2024.04"),
-    ("MediCat_USB_v21.12.img", "Medicat, 21.12"),
-    ("mt86plus_7.00_64.iso", "Memtest86+, 7.00"),
-    ("memtest86+-7.00.iso", "Memtest86+, 7.00"),
-    ("dban-2.3.0_i586.iso", "DBAN, 2.3.0"),
-    ("Acronis_True_Image_2021.iso", "Acronis True Image, 2021"),
-    ("UBCD534.iso", "Ultimate Boot CD, 5.3.4"),
-    ("ultimate-boot-cd-5.3.8.iso", "Ultimate Boot CD, 5.3.8"),
-    ("supergrub2-classic-2.06s3-multiarch-CD.iso", "Super GRUB2, 2.06s3, Classic"),
-    ("OracleLinux-R9-U3-x86_64-dvd.iso", "Oracle Linux, 9.3"),
+    ("Strelec WinPE 11.iso", "Sergei Strelec 11 WinPE"),
+    ("SergeiStrelec_x64_v2024.04.iso", "Sergei Strelec 2024.04"),
+    ("MediCat_USB_v21.12.img", "Medicat 21.12"),
+    ("mt86plus_7.00_64.iso", "Memtest86+ 7.00"),
+    ("memtest86+-7.00.iso", "Memtest86+ 7.00"),
+    ("dban-2.3.0_i586.iso", "DBAN 2.3.0"),
+    ("Acronis_True_Image_2021.iso", "Acronis True Image 2021"),
+    ("UBCD534.iso", "Ultimate Boot CD 5.3.4"),
+    ("ultimate-boot-cd-5.3.8.iso", "Ultimate Boot CD 5.3.8"),
+    ("supergrub2-classic-2.06s3-multiarch-CD.iso", "Super GRUB2 2.06s3 Classic"),
+    ("OracleLinux-R9-U3-x86_64-dvd.iso", "Oracle Linux 9.3"),
     ("AOMEI.PE.Builder.iso", "AOMEI PE Builder"),
-    ("rescuezilla-2.4.2-64bit.jammy.iso", "Rescuezilla, 2.4.2"),
-    ("SystemRescue-11.00-amd64.iso", "SystemRescue, 11.00"),
-    ("EndeavourOS_Gemini-2024.04.20.iso", "EndeavourOS, 2024.04.20"),
-    ("elementaryos-7.1-stable.20231129rc.iso", "elementary OS, 7.1"),
-    ("FreeBSD-14.0-RELEASE-amd64-dvd1.iso", "FreeBSD, 14.0"),
-    ("pfSense-CE-2.7.2-RELEASE-amd64.iso", "pfSense, 2.7.2"),
-    ("linuxmint-22-cinnamon-64bit.iso", "Linux Mint, 22, Cinnamon"),
-    ("Ubuntu.24.04.iso", "Ubuntu, 24.04"),
+    ("rescuezilla-2.4.2-64bit.jammy.iso", "Rescuezilla 2.4.2"),
+    ("SystemRescue-11.00-amd64.iso", "SystemRescue 11.00"),
+    ("EndeavourOS_Gemini-2024.04.20.iso", "EndeavourOS 2024.04.20"),
+    ("elementaryos-7.1-stable.20231129rc.iso", "elementary OS 7.1"),
+    ("FreeBSD-14.0-RELEASE-amd64-dvd1.iso", "FreeBSD 14.0"),
+    ("pfSense-CE-2.7.2-RELEASE-amd64.iso", "pfSense 2.7.2"),
+    ("linuxmint-22-cinnamon-64bit.iso", "Linux Mint 22 Cinnamon"),
+    ("Ubuntu.24.04.iso", "Ubuntu 24.04"),
 ]
 
 
@@ -494,6 +485,87 @@ def _load_state(path):
     return {"image": data.get("image", []), "dir": data.get("dir", [])}
 
 
+def parse_parts(filename):
+    """(name, version, edition); any of the last two may be empty"""
+    f = _parse_raw(filename).split("\t")
+    return tuple((f + ["", ""])[:3])
+
+
+def parse_name(filename, order="name version edition"):
+    """plain one-line name, used for file names: 'Windows 11 24H2 Pro'"""
+    name, version, edition = parse_parts(filename)
+    got = {"version": version, "edition": edition}
+    return " ".join(x for x in [name] + [got.get(k, "") for k in order.split()[1:]] if x)
+
+
+OS_BADGES = ("windows", "ubuntu", "fedora", "arch", "bazzite", "mint", "debian", "kali", "manjaro", "opensuse",
+             "pop", "rocky", "alma", "mx", "zorin", "endeavouros", "clonezilla", "gparted", "hiren", "linux")
+
+
+def os_of(name):
+    n = name.lower()
+    for key, words in [(k, (k,)) for k in OS_BADGES if k not in ("arch", "pop", "mx", "linux")] + [
+            ("arch", ("arch linux",)), ("pop", ("pop!", "pop os", "pop_os")), ("mx", ("mx linux",))]:
+        if any(w in n for w in words):
+            return key
+    return "linux"
+
+
+def install_icons(root, images, originals):
+    """copy ventoy/versora-icons/<os>.png into every theme as icons/vs-<os>.png, return Ventoy menu_class entries"""
+    vdir = os.path.join(root, "ventoy")
+    src = os.path.join(vdir, "versora-icons")
+    if not os.path.isdir(src):
+        return []
+    for icons in glob.glob(os.path.join(vdir, "themes", "versora-*", "icons")):
+        for png in glob.glob(os.path.join(src, "*.png")):
+            shutil.copyfile(png, os.path.join(icons, "vs-" + os.path.basename(png)))
+    out = []
+    for path, _size in images:
+        stem = os.path.splitext(os.path.basename(path))[0]
+        key = os_of(parse_name(originals.get(path.lower(), path)))
+        out.append({"key": stem, "class": "vs-" + key})
+    return sorted(out, key=lambda e: -len(e["key"]))
+
+
+CHAR_PX = {"11": 7, "14": 8, "16": 10, "22": 13}
+ROW_FONT = {"12": ("mono", "11", "monob"), "16": ("mono", "14", "monob"),
+            "21": ("monol", "16", "monol"), "32": ("mono", "22", "monob")}
+
+
+def table_themes(root, widths):
+    """give every Versora theme a monospace row font and column headings above VERSION / EDITION / SIZE"""
+    vdir = os.path.join(root, "ventoy")
+    fonts = set()
+    for tf in glob.glob(os.path.join(vdir, "themes", "versora-*", "theme.txt")):
+        txt = open(tf, encoding="utf-8").read()
+        char = 8
+        for key, sel in (("item_font", False), ("selected_item_font", True)):
+            m = re.search(r'(?m)^(\s*%s = )"(VS\w{3})(rowsel|row|monob|monol|mono) (?:Regular|Bold) (\d+)"' % key, txt)
+            if not m:
+                continue
+            size = m[4] if m[3].startswith("row") else {"11": "12", "14": "16", "16": "21", "22": "32"}.get(m[4])
+            if size not in ROW_FONT:
+                continue
+            kind, px, bold = ROW_FONT[size]
+            kind = bold if sel else kind
+            face = f'{m[2]}{kind} {"Bold" if kind == "monob" else "Regular"} {px}'
+            txt = txt[:m.start()] + f'{m[1]}"{face}"' + txt[m.end():]
+            fonts.add(f"/ventoy/themes/fonts/{m[2]}{kind}-{px}.pf2")
+            char = CHAR_PX[px]
+        txt = re.sub(r'(?m)^\+ label \{[^\n]*id = "vs_col_\w+"[^\n]*\}\n', "", txt)
+        head = re.search(r'(?m)^\+ label \{ left = (\d+%)([+-]\d+) (top = [^\n]*?)text = "NAME" (font = [^\n]*?)\}\n', txt)
+        if head:
+            x, extra = int(head[2]), ""
+            for title, width in zip(("VERSION", "EDITION", "SIZE"), widths):
+                x += width * char
+                extra += (f'+ label {{ left = {head[1]}{x:+d} {head[3]}text = "{title}" {head[4]}'
+                          f'id = "vs_col_{title.lower()}" }}\n')
+            txt = txt[:head.end()] + extra + txt[head.end():]
+        open(tf, "w", encoding="utf-8", newline="\n").write(txt)
+    return fonts
+
+
 def load_names(root):
     """{new path (lower case): original file name} for files this tool renamed"""
     try:
@@ -511,10 +583,12 @@ def plan_renames(root, ready=None):
             rel = "/" + os.path.relpath(dp, root).replace("\\", "/")
             for f in sorted(fn):
                 stem, ext = os.path.splitext(f)
-                if ext.lower() != ".iso" or f.startswith(".") or ", " in stem or (rel + "/" + f).lower() in names:
+                if ext.lower() != ".iso" or f.startswith("."):
                     continue
-                clean = re.sub(r'[\\/:*?"<>|\[\]]+', " ", parse_name(f)).strip(" .")
-                if not clean or clean.lower() == stem.lower():
+                orig = names.get((rel + "/" + f).lower())
+                base = parse_name(orig or f) if orig or ", " not in stem else stem.replace(",", "")
+                clean = re.sub(r'[\\/:*?"<>|\[\]]+', " ", base).strip(" .")
+                if not clean or clean.lower() == re.sub(r" \(\d+\)$", "", stem.lower()):
                     continue
                 new, i = clean + ext.lower(), 2
                 while os.path.exists(os.path.join(dp, new)) or (rel + "/" + new).lower() in taken:
@@ -544,7 +618,7 @@ def rename_isos(root, a):
             continue
         done.append([old, new])
         if new.lower().endswith(".iso"):
-            names[new.lower()] = os.path.basename(old)
+            names[new.lower()] = names.pop(old.lower(), os.path.basename(old))
     json.dump(names, open(os.path.join(vdir, "versora-names.json"), "w", encoding="utf-8"), indent=1)
     _after_move(root, done)
     _log_moves(log_f, done)
@@ -762,22 +836,29 @@ def scan_images(root):
 
 
 def build_aliases(images, order, with_size, names=None):
-    rows, names = [], names or {}
-    for path, size in images:
-        rows.append([path, parse_name(names.get(path.lower(), path), order), size])      # renamed: parse the original
+    """rows of [path, padded table text, size]: NAME  VERSION  EDITION  SIZE"""
+    names = names or {}
+    orig = lambda path: names.get(path.lower(), os.path.basename(path))
+    cells = [list(parse_parts(orig(p))) for p, _s in images]
     seen = {}
-    for r in rows:
-        seen.setdefault(r[1], []).append(r)
-    for name, grp in seen.items():
-        if len(grp) > 1:
-            for i, r in enumerate(grp):
-                a = arch_of(names.get(r[0].lower(), os.path.basename(r[0])))
-                arches = {arch_of(names.get(x[0].lower(), os.path.basename(x[0]))) for x in grp}
-                r[1] = name + (f" {a}" if a and len(arches) > 1 else f" ({i + 1})")
-    if with_size:
-        for r in rows:
-            r[1] += f", {_human(r[2])}"
-    return rows
+    for i, c in enumerate(cells):
+        seen.setdefault(tuple(c), []).append(i)
+    for group in seen.values():
+        if len(group) > 1:
+            arches = {arch_of(orig(images[i][0])) for i in group}
+            for n, i in enumerate(group):
+                a = arch_of(orig(images[i][0]))
+                cells[i][0] += f" {a}" if a and len(arches) > 1 else f" ({n + 1})"
+    for i, (_p, size) in enumerate(images):
+        cells[i] = [x or "-" for x in cells[i]] + ([_human(size)] if with_size else [])
+    widths = build_aliases.widths = column_widths(cells)
+    return [[p, "".join(c[k][:widths[k] - 2].ljust(widths[k]) for k in range(3)) + "".join(c[3:]), s]
+            for (p, s), c in zip(images, cells)]
+
+
+def column_widths(cells):
+    return [min(max([len(t)] + [len(c[k]) for c in cells]) + 2, cap)
+            for k, (t, cap) in enumerate((("NAME", 26), ("VERSION", 18), ("EDITION", 18)))]
 
 
 def is_generated(e):
@@ -785,8 +866,8 @@ def is_generated(e):
     path, alias = e.get("image"), e.get("alias", "")
     if not path:
         return False
-    bare = re.sub(r"(?:, | - | \u00b7 )[\d.]+ (?:B|KB|MB|GB|TB)$", "", alias)
-    return bare.replace(",", "") in {parse_name(path, o).replace(",", "") for o in ("name version edition", "name edition version")}
+    norm = lambda t: " ".join(w for w in re.sub(r"[\d.]+ (?:B|KB|MB|GB|TB)$", "", t).replace(",", " ").split() if w not in ("-", "\u00b7"))
+    return norm(alias) in {norm(parse_name(path, o)) for o in ("name version edition", "name edition version")}
 
 
 def update_theme_stats(tdir, used, free, total, nimg, fs):
@@ -806,7 +887,7 @@ def update_theme_stats(tdir, used, free, total, nimg, fs):
             "vs_count": f"{nimg} images"}
     for k, v in vals.items():
         txt = setlabel(txt, k, v)
-    open(tf, "w", encoding="utf-8").write(txt)
+    open(tf, "w", encoding="utf-8", newline="\n").write(txt)
     draw_rings(tdir, {"used": used / total if total else 0, "free": free / total if total else 0})
     return True
 
@@ -884,6 +965,13 @@ def sync(root, a):
         print("fresh USB: theme settings written (all themes, clay first)")
     ensure_tree(cfg)
     install_f5(vdir, cfg, load_prefs(vdir).get("f5") != "classic", write=not a.dry_run)
+    if not a.dry_run:
+        fonts = table_themes(root, build_aliases.widths)
+        for block in ("theme", "theme_legacy"):
+            if "fonts" in cfg.get(block, {}):
+                cfg[block]["fonts"] += sorted(fonts - set(cfg[block]["fonts"]))
+        classes = install_icons(root, images, load_names(root))
+        cfg["menu_class"] = classes + [e for e in cfg.get("menu_class", []) if not str(e.get("class", "")).startswith("vs-")]   # first match wins
     for e in gen_dirs:
         print(f"  folder {e['dir']:52.52s} -> {e['alias']}")
     for p, n, _ in rows:
@@ -1415,6 +1503,7 @@ def set_control(cfg, key, value):
 
 
 def ensure_tree(cfg):
+    set_control(cfg, "VTOY_TREE_VIEW_MENU_STYLE", "1")     # no size in front of each row: it breaks the columns
     """folders (Operating Systems > Linux ...) only show in Ventoy's tree view: switch it on when nothing is set"""
     if get_control(cfg, "VTOY_DEFAULT_MENU_MODE") is None:
         set_control(cfg, "VTOY_DEFAULT_MENU_MODE", "1")

@@ -11,10 +11,10 @@ class ParseNames(unittest.TestCase):
 
     def test_order_option(self):
         self.assertEqual(versora.parse_name("ubuntu-24.04.1-desktop-amd64.iso", "name version edition"),
-                         "Ubuntu, 24.04.1, Desktop")
+                         "Ubuntu 24.04.1 Desktop")
 
     def test_windows_example(self):
-        self.assertEqual(versora.parse_name("Windows11_Client_x64_26h6.iso"), "Windows, 11 26H6")
+        self.assertEqual(versora.parse_name("Windows11_Client_x64_26h6.iso"), "Windows 11 26H6")
 
     def test_duplicates_get_unique(self):
         rows = versora.build_aliases([("/a/Win11_24H2_x64.iso", 1), ("/b/Win11_24H2_ARM64.iso", 1)], "name edition version", False)
@@ -136,7 +136,7 @@ class Organize(unittest.TestCase):
             open(src, "w").close()
             args = self._args()
             self.assertEqual(versora.rename_isos(tmp, args), 1)
-            new = os.path.join(tmp, "ISO", "Linux", "Ubuntu, 26.10, Desktop.iso")
+            new = os.path.join(tmp, "ISO", "Linux", "Ubuntu 26.10 Desktop.iso")
             self.assertTrue(os.path.exists(new))
             self.assertEqual(versora.rename_isos(tmp, args), 0)
             versora.organize(tmp, self._args(undo=True))
@@ -260,7 +260,7 @@ class AutoMode(unittest.TestCase):
                     pass
             finally:
                 versora.find_roots, versora.time.sleep = old_find, old_sleep
-            self.assertTrue(os.path.exists(os.path.join(tmp, "ISO", "Windows", "Windows, 11 24H2.iso")))
+            self.assertTrue(os.path.exists(os.path.join(tmp, "ISO", "Windows", "Windows 11 24H2.iso")))
             self.assertEqual(len(os.listdir(os.path.join(tmp, "Tools", "Live OS"))), 1)
 
 
