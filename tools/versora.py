@@ -21,13 +21,15 @@
   python versora.py watch                           AUTOMATIC mode: keeps running, finds the Ventoy USB by itself and
                                                     sorts + names + stats every time files are added (autosync-install.ps1
                                                     starts it at every Windows logon, no window)
+  python versora.py autostart on|off                turn AutoSync on/off at every login (Windows startup, Linux/macOS autostart)
+  python versora.py                                 no arguments: a small menu (double-click the file on Windows)
   python versora.py selftest                        run parser tests
 
 The USB drive argument is optional: when the script lives in <USB>/ventoy/versora-tools it uses that USB, otherwise it
 looks for Ventoy USB drives by itself.
 
-Options for sync: --dry-run  --no-organize  --order "name edition version"|"name version edition"
-                  --size (append size to name)  --theme fusion (only this theme's stats)
+Options for sync: --dry-run  --no-organize  --keep-names  --order "name version edition"|"name edition version"
+                  --no-size (size is added to names by default)  --theme fusion (only this theme's stats)
 Hand-written menu_alias entries are never touched; only entries this tool made are replaced.
 Stats rings need Pillow (pip install pillow); everything else works without it.
 
@@ -52,10 +54,11 @@ EDITIONS = {  # lowercase token -> display
     "core": "Core", "lite": "Lite", "standard": "Standard", "pro": "Pro", "home": "Home", "enterprise": "Enterprise",
     "education": "Education", "ltsc": "LTSC", "ltsb": "LTSB", "iot": "IoT", "datacenter": "Datacenter",
     "plasma": "Plasma", "i3": "i3", "sway": "Sway", "cosmic": "COSMIC", "unity": "Unity", "security": "Security",
-    "everything": "Everything", "boot": "Boot", "dvd-full": "Full",
+    "everything": "Everything", "boot": "Boot", "dvd-full": "Full", "ultimate": "Ultimate", "professional": "Pro",
+    "starter": "Starter", "classic": "Classic", "winpe": "WinPE", "installer": "Installer",
 }
 FEATURE_RE = re.compile(r"^(\d{2}h\d)$", re.I)          # 23h2, 26h6 ...
-VERSION_RE = re.compile(r"^v?(\d{1,4}(?:\.\d{1,4}){0,4})$")
+VERSION_RE = re.compile(r"^v?(\d{1,4}(?:\.\d{1,4}){0,4}|\d{1,4}(?:\.\d{1,4}){1,4}[a-z]\d{0,2})$")
 
 DISTROS = [  # (regex on lowercase token string, canonical name)  -- first match wins
     (r"kubuntu", "Kubuntu"), (r"xubuntu", "Xubuntu"), (r"lubuntu", "Lubuntu"), (r"edubuntu", "Edubuntu"),
@@ -75,12 +78,15 @@ DISTROS = [  # (regex on lowercase token string, canonical name)  -- first match
     (r"opnsense", "OPNsense"), (r"pfsense", "pfSense"), (r"freebsd", "FreeBSD"), (r"openbsd", "OpenBSD"),
     (r"netbsd", "NetBSD"), (r"haiku", "Haiku"), (r"reactos", "ReactOS"), (r"tiny ?core|tinycore", "Tiny Core"),
     (r"clonezilla", "Clonezilla"), (r"rescuezilla", "Rescuezilla"), (r"gparted ?(live)?|gparted", "GParted Live"),
-    (r"system ?rescue(cd)?|systemrescue", "SystemRescue"), (r"memtest ?86\+?|memtest", "Memtest86+"),
-    (r"hiren'?s? ?(?:boot ?cd)? ?(?:pe)?|hbcd", "Hiren's BootCD PE"), (r"sergei ?strelec", "Sergei Strelec"),
+    (r"system ?rescue(cd)?|systemrescue", "SystemRescue"), (r"mt86plus|memtest ?86\+?|memtest", "Memtest86+"),
+    (r"acronis ?(?:true ?image|cyber ?protect)?", "Acronis True Image"), (r"ultimate ?boot ?cd|ubcd", "Ultimate Boot CD"),
+    (r"super ?grub ?2?(?: ?disk)?|supergrub2?(?:disk)?", "Super GRUB2"), (r"dban", "DBAN"), (r"netboot ?xyz", "netboot.xyz"),
+    (r"vmware ?(?:vmvisor|esxi|vsphere)|vmvisor|esxi|vmware ?vsphere", "VMware ESXi"),
+    (r"hiren'?s? ?(?:boot ?cd)? ?(?:pe)?|hbcd", "Hiren's BootCD PE"), (r"sergei ?strelec|strelec", "Sergei Strelec"),
     (r"medicat", "Medicat"), (r"puppy ?(linux)?|puppy", "Puppy Linux"), (r"bodhi", "Bodhi Linux"),
     (r"solus", "Solus"), (r"nobara", "Nobara"), (r"bazzite", "Bazzite"), (r"steamos", "SteamOS"),
     (r"chimera", "Chimera"), (r"qubes", "Qubes OS"), (r"whonix", "Whonix"), (r"vyos", "VyOS"),
-    (r"esxi|vmware ?vsphere", "VMware ESXi"), (r"xcp ?ng|xcp-ng", "XCP-ng"),
+    (r"xcp ?ng|xcp-ng", "XCP-ng"),
 ]
 WIN_VER = {"11": "11", "10": "10", "8.1": "8.1", "81": "8.1", "8": "8", "7": "7", "xp": "XP", "vista": "Vista"}
 
@@ -97,6 +103,7 @@ def _tokens(stem):
     s = re.sub(r"(?i)(windows)(\d)", r"\1 \2", s)           # Windows11 -> Windows 11
     s = re.sub(r"(?i)(?<![a-z])(win)(\d{1,2})(?!\d)", r"\1 \2", s)  # Win10 -> Win 10
     s = re.sub(r"(?i)(?<![0-9a-z])(\d{2}h\d)(?![0-9a-z])", r" \1 ", s)             # glue-proof 22H2
+    s = re.sub(r"(?<=[A-Za-z])\.|\.(?=[A-Za-z])", " ", s)                     # Windows.XP.SP3 -> Windows XP SP3
     s = re.sub(r"[\s_\-\[\]\(\)\{\},+]+", " ", s).strip()
     return [t for t in s.split(" ") if t]
 
@@ -117,17 +124,20 @@ def _is_junk(t):
 
 
 def _compose(name, edition, version, order):
+    """'Name, Version, Edition' (empty parts are left out; the size is added later as the last part)"""
+    w = re.fullmatch(r"(Windows(?: Server)?) (\S+)", name)        # "Windows 11" -> name Windows, version 11
+    if w:
+        name, version = w.group(1), " ".join(x for x in (w.group(2), version) if x)
     parts = [name]
-    seq = order.split()
-    for key in seq[1:]:
+    for key in order.split()[1:]:
         if key == "edition" and edition:
             parts.append(" ".join(edition))
         if key == "version" and version:
             parts.append(version)
-    return " ".join(parts)
+    return ", ".join(parts)
 
 
-def parse_name(filename, order="name edition version"):
+def parse_name(filename, order="name version edition"):
     """'Windows11_Client_x64_26h6.iso' -> 'Windows 11 26H6'"""
     base = os.path.basename(filename.replace("\\", "/"))
     stem = base
@@ -161,10 +171,13 @@ def parse_name(filename, order="name edition version"):
                 tl = t.lower()
                 if FEATURE_RE.match(tl):
                     feature = t.upper()
-                elif tl in ("pro", "home", "enterprise", "education", "ltsc", "ltsb", "iot", "datacenter", "standard"):
+                elif tl in ("pro", "home", "enterprise", "education", "ltsc", "ltsb", "iot", "datacenter", "standard", "ultimate",
+                            "professional", "starter"):
                     d = EDITIONS[tl]
                     if d not in edition:
                         edition.append(d)
+                elif re.fullmatch(r"sp\d", tl) and tl.upper() not in edition:
+                    edition.append(tl.upper())
             if not feature and not srv:
                 m = next((t for t in lows if re.fullmatch(r"(1[0-9]{3}|2[0-9]h[12])", t) and t not in WIN_VER), None)
                 if m and re.fullmatch(r"1[5-9]\d\d", m):
@@ -172,6 +185,13 @@ def parse_name(filename, order="name edition version"):
                 ltsc = next((t for t in lows if re.fullmatch(r"20(15|16|19|21|24)", t)), None)
                 if ltsc and "ltsc" in lows:
                     feature = ltsc
+            if not feature and not srv:                        # 26300_9457 -> 26300.9457
+                b = next((i for i, t in enumerate(lows) if re.fullmatch(r"[12]\d{4}", t)), None)
+                if b is not None:
+                    rev = lows[b + 1] if b + 1 < len(lows) and re.fullmatch(r"\d{1,5}", lows[b + 1]) else None
+                    feature = lows[b] + ("." + rev if rev else "")
+                    if "client" in lows and not edition:
+                        edition.append("Client")
             return _compose(name, edition[:2], feature, order)
 
     # ---------- known distributions
@@ -196,6 +216,16 @@ def parse_name(filename, order="name edition version"):
         consumed = len(joined[: m.end(1)].split())
         rest = toks[consumed:]
         version, edition = None, []
+        glued = re.match(r"\d+(?:\.\d+)*", joined[m.end(1):])           # UBCD534, debian12
+        if glued:
+            version = glued.group(0)
+            if canon == "Ultimate Boot CD" and re.fullmatch(r"\d{3}", version):
+                version = ".".join(version)
+        if canon == "Oracle Linux":                                        # OracleLinux-R9-U3 -> 9.3
+            rr = next((re.fullmatch(r"r(\d+)", t.lower()).group(1) for t in rest if re.fullmatch(r"r\d+", t.lower())), None)
+            uu = next((re.fullmatch(r"u(\d+)", t.lower()).group(1) for t in rest if re.fullmatch(r"u\d+", t.lower())), None)
+            if rr:
+                version = rr + ("." + uu if uu else "")
         for t in rest:
             tl = t.lower()
             if _is_junk(t):
@@ -246,32 +276,61 @@ def arch_of(filename):
 
 
 TESTS = [
-    ("Windows11_Client_x64_26h6.iso", "Windows 11 26H6"),
-    ("Win11_24H2_English_x64.iso", "Windows 11 24H2"),
-    ("Win10_22H2_English_x64v1.iso", "Windows 10 22H2"),
-    ("en-us_windows_11_consumer_editions_version_24h2_x64_dvd_abc123.iso", "Windows 11 24H2"),
-    ("Windows_Server_2022_x64.iso", "Windows Server 2022"),
-    ("SW_DVD9_Win_Pro_10_22H2_64BIT_English_Pro_Ent_EDU_N_MLF_X23-12345.ISO", "Windows 10 Pro 22H2"),
-    ("ubuntu-24.04.1-desktop-amd64.iso", "Ubuntu Desktop 24.04.1"),
-    ("ubuntu-22.04.3-live-server-amd64.iso", "Ubuntu Server 22.04.3"),
-    ("Fedora-Workstation-Live-x86_64-40-1.14.iso", "Fedora Workstation 40"),
-    ("archlinux-2025.01.01-x86_64.iso", "Arch Linux 2025.01.01"),
-    ("debian-12.5.0-amd64-netinst.iso", "Debian Netinst 12.5.0"),
-    ("kali-linux-2024.1-installer-amd64.iso", "Kali Linux Installer 2024.1"),
-    ("kali-linux-2024.1-live-amd64.iso", "Kali Linux Live 2024.1"),
-    ("linuxmint-21.3-cinnamon-64bit.iso", "Linux Mint Cinnamon 21.3"),
-    ("clonezilla-live-3.1.2-9-amd64.iso", "Clonezilla Live 3.1.2"),
-    ("proxmox-ve_8.2-1.iso", "Proxmox VE 8.2"),
-    ("pop-os_22.04_amd64_intel_21.iso", "Pop!_OS 22.04"),
-    ("manjaro-kde-23.1.3-240113-linux66.iso", "Manjaro KDE 23.1.3"),
-    ("rocky-9.3-x86_64-dvd.iso", "Rocky Linux 9.3"),
-    ("AlmaLinux-9.3-x86_64-dvd.iso", "AlmaLinux 9.3"),
-    ("CentOS-Stream-9-latest-x86_64-dvd1.iso", "CentOS Stream 9"),
-    ("Zorin-OS-17-Core-64-bit.iso", "Zorin OS Core 17"),
+    ("Windows11_Client_x64_26h6.iso", "Windows, 11 26H6"),
+    ("Win11_24H2_English_x64.iso", "Windows, 11 24H2"),
+    ("Windows11_Client_x64_en-gb_26300_9457.iso", "Windows, 11 26300.9457, Client"),
+    ("Win10_22H2_English_x64v1.iso", "Windows, 10 22H2"),
+    ("en-us_windows_11_consumer_editions_version_24h2_x64_dvd_abc123.iso", "Windows, 11 24H2"),
+    ("Windows_Server_2022_x64.iso", "Windows Server, 2022"),
+    ("SW_DVD9_Win_Pro_10_22H2_64BIT_English_Pro_Ent_EDU_N_MLF_X23-12345.ISO", "Windows, 10 22H2, Pro"),
+    ("ubuntu-24.04.1-desktop-amd64.iso", "Ubuntu, 24.04.1, Desktop"),
+    ("ubuntu-22.04.3-live-server-amd64.iso", "Ubuntu, 22.04.3, Server"),
+    ("Fedora-Workstation-Live-x86_64-40-1.14.iso", "Fedora, 40, Workstation"),
+    ("archlinux-2025.01.01-x86_64.iso", "Arch Linux, 2025.01.01"),
+    ("debian-12.5.0-amd64-netinst.iso", "Debian, 12.5.0, Netinst"),
+    ("kali-linux-2024.1-installer-amd64.iso", "Kali Linux, 2024.1, Installer"),
+    ("kali-linux-2024.1-live-amd64.iso", "Kali Linux, 2024.1, Live"),
+    ("linuxmint-21.3-cinnamon-64bit.iso", "Linux Mint, 21.3, Cinnamon"),
+    ("clonezilla-live-3.1.2-9-amd64.iso", "Clonezilla, 3.1.2, Live"),
+    ("proxmox-ve_8.2-1.iso", "Proxmox VE, 8.2"),
+    ("pop-os_22.04_amd64_intel_21.iso", "Pop!_OS, 22.04"),
+    ("manjaro-kde-23.1.3-240113-linux66.iso", "Manjaro, 23.1.3, KDE"),
+    ("rocky-9.3-x86_64-dvd.iso", "Rocky Linux, 9.3"),
+    ("AlmaLinux-9.3-x86_64-dvd.iso", "AlmaLinux, 9.3"),
+    ("CentOS-Stream-9-latest-x86_64-dvd1.iso", "CentOS Stream, 9"),
+    ("Zorin-OS-17-Core-64-bit.iso", "Zorin OS, 17, Core"),
     ("openSUSE-Tumbleweed-DVD-x86_64-Snapshot20240101.iso", "openSUSE Tumbleweed"),
-    ("Tails-amd64-6.0.img", "Tails 6.0"),
-    ("gparted-live-1.5.0-6-amd64.iso", "GParted Live 1.5.0"),
-    ("TrueNAS-SCALE-24.04.0.iso", "TrueNAS SCALE 24.04.0"),
+    ("Tails-amd64-6.0.img", "Tails, 6.0"),
+    ("gparted-live-1.5.0-6-amd64.iso", "GParted Live, 1.5.0"),
+    ("TrueNAS-SCALE-24.04.0.iso", "TrueNAS SCALE, 24.04.0"),
+    ("Windows.XP.SP3.iso", "Windows, XP, SP3"),
+    ("en_windows_7_ultimate_with_sp1_x64_dvd_u_677332.iso", "Windows, 7, Ultimate SP1"),
+    ("en-us_windows_10_enterprise_ltsc_2021_x64_dvd_d289cf96.iso", "Windows, 10 2021, Enterprise LTSC"),
+    ("SW_DVD9_Win_Server_STD_CORE_2019_64Bit_English_DC_STD_MLF_X21-96581.ISO", "Windows Server, 2019"),
+    ("Win8.1_English_x64.iso", "Windows, 8.1"),
+    ("hirenpe.iso", "Hiren's BootCD PE"),
+    ("HBCD_PE_x64.iso", "Hiren's BootCD PE"),
+    ("Hirens.BootCD.PE.x64.iso", "Hiren's BootCD PE"),
+    ("Strelec WinPE 11.iso", "Sergei Strelec, 11, WinPE"),
+    ("SergeiStrelec_x64_v2024.04.iso", "Sergei Strelec, 2024.04"),
+    ("MediCat_USB_v21.12.img", "Medicat, 21.12"),
+    ("mt86plus_7.00_64.iso", "Memtest86+, 7.00"),
+    ("memtest86+-7.00.iso", "Memtest86+, 7.00"),
+    ("dban-2.3.0_i586.iso", "DBAN, 2.3.0"),
+    ("Acronis_True_Image_2021.iso", "Acronis True Image, 2021"),
+    ("UBCD534.iso", "Ultimate Boot CD, 5.3.4"),
+    ("ultimate-boot-cd-5.3.8.iso", "Ultimate Boot CD, 5.3.8"),
+    ("supergrub2-classic-2.06s3-multiarch-CD.iso", "Super GRUB2, 2.06s3, Classic"),
+    ("OracleLinux-R9-U3-x86_64-dvd.iso", "Oracle Linux, 9.3"),
+    ("AOMEI.PE.Builder.iso", "AOMEI PE Builder"),
+    ("rescuezilla-2.4.2-64bit.jammy.iso", "Rescuezilla, 2.4.2"),
+    ("SystemRescue-11.00-amd64.iso", "SystemRescue, 11.00"),
+    ("EndeavourOS_Gemini-2024.04.20.iso", "EndeavourOS, 2024.04.20"),
+    ("elementaryos-7.1-stable.20231129rc.iso", "elementary OS, 7.1"),
+    ("FreeBSD-14.0-RELEASE-amd64-dvd1.iso", "FreeBSD, 14.0"),
+    ("pfSense-CE-2.7.2-RELEASE-amd64.iso", "pfSense, 2.7.2"),
+    ("linuxmint-22-cinnamon-64bit.iso", "Linux Mint, 22, Cinnamon"),
+    ("Ubuntu.24.04.iso", "Ubuntu, 24.04"),
 ]
 
 
@@ -435,6 +494,88 @@ def _load_state(path):
     return {"image": data.get("image", []), "dir": data.get("dir", [])}
 
 
+def load_names(root):
+    """{new path (lower case): original file name} for files this tool renamed"""
+    try:
+        return json.load(open(os.path.join(root, "ventoy", "versora-names.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def plan_renames(root, ready=None):
+    """[(old path, new path)] giving every .iso under ISO / Tools its parsed name. The size is left to the menu."""
+    names, out, taken = load_names(root), [], set()
+    for d in root_dirs(root).values():
+        for dp, dn, fn in os.walk(os.path.join(root, d)):
+            dn.sort()
+            rel = "/" + os.path.relpath(dp, root).replace("\\", "/")
+            for f in sorted(fn):
+                stem, ext = os.path.splitext(f)
+                if ext.lower() != ".iso" or f.startswith(".") or ", " in stem or (rel + "/" + f).lower() in names:
+                    continue
+                clean = re.sub(r'[\\/:*?"<>|\[\]]+', " ", parse_name(f)).strip(" .")
+                if not clean or clean.lower() == stem.lower():
+                    continue
+                new, i = clean + ext.lower(), 2
+                while os.path.exists(os.path.join(dp, new)) or (rel + "/" + new).lower() in taken:
+                    new, i = f"{clean} ({i}){ext.lower()}", i + 1
+                if ready is not None and not ready(os.path.join(dp, f)):
+                    continue
+                taken.add((rel + "/" + new).lower())
+                for g in [f] + [x for x in fn if x.lower().startswith(f.lower() + ".")]:      # x.iso.sha256 ...
+                    out.append((f"{rel}/{g}", f"{rel}/{new}{g[len(f):]}"))
+    return out
+
+
+def rename_isos(root, a):
+    pairs = plan_renames(root, getattr(a, "ready", None))
+    for old, new in pairs:
+        print(f"  rename {old}  ->  {os.path.basename(new)}")
+    if a.dry_run or not pairs:
+        return 0
+    vdir = os.path.join(root, "ventoy")
+    log_f = os.path.join(vdir, "versora-organize-log.json")
+    names, done = load_names(root), []
+    for old, new in pairs:
+        try:
+            os.rename(os.path.join(root, old[1:]), os.path.join(root, new[1:]))
+        except OSError as e:                                  # open in another program: try again next run
+            print(f"  could not rename {old}: {e}")
+            continue
+        done.append([old, new])
+        if new.lower().endswith(".iso"):
+            names[new.lower()] = os.path.basename(old)
+    json.dump(names, open(os.path.join(vdir, "versora-names.json"), "w", encoding="utf-8"), indent=1)
+    _after_move(root, done)
+    _log_moves(log_f, done)
+    print(f"renamed {len(done)} file(s)")
+    return len(done)
+
+
+def _after_move(root, done):
+    """keep ventoy.json and the alias state pointing at the files after they moved"""
+    vdir = os.path.join(root, "ventoy")
+    mapping = {o.lower(): n for o, n in done}
+    jf = os.path.join(vdir, "ventoy.json")
+    if os.path.exists(jf):
+        cfg = json.load(open(jf, encoding="utf-8-sig"))
+        json.dump(_remap(cfg, mapping), open(jf, "w", encoding="utf-8"), indent=4, ensure_ascii=False)
+    state_f = os.path.join(vdir, "versora-aliases.json")
+    if os.path.exists(state_f):
+        st = _load_state(state_f)
+        st["image"] = [mapping.get(x.lower(), x) for x in st["image"]]
+        json.dump(st, open(state_f, "w"))
+
+
+def _log_moves(log_f, done):
+    """the log grows run after run, so --undo can go all the way back to the original names"""
+    try:
+        old = json.load(open(log_f, encoding="utf-8"))
+    except (OSError, ValueError):
+        old = []
+    json.dump(old + done, open(log_f, "w", encoding="utf-8"), indent=1)
+
+
 def organize(root, a):
     """sort loose images into sub-folders; returns the number of moved files"""
     vdir = os.path.join(root, "ventoy")
@@ -464,19 +605,16 @@ def organize(root, a):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.move(src, dst)
         done.append([old, new])
-    mapping = {o.lower(): n for o, n in done}
     jf = os.path.join(vdir, "ventoy.json")
     if os.path.exists(jf):
-        cfg = json.load(open(jf, encoding="utf-8"))
         shutil.copy(jf, jf + ".bak")
-        json.dump(_remap(cfg, mapping), open(jf, "w", encoding="utf-8"), indent=4, ensure_ascii=False)
-    state_f = os.path.join(vdir, "versora-aliases.json")
-    if os.path.exists(state_f):
-        st = _load_state(state_f)
-        st["image"] = [mapping.get(x.lower(), x) for x in st["image"]]
-        json.dump(st, open(state_f, "w"))
-    os.makedirs(vdir, exist_ok=True)
-    json.dump(done, open(log_f, "w", encoding="utf-8"), indent=1)
+    _after_move(root, done)
+    names = load_names(root)
+    if names:
+        m = {o.lower(): n.lower() for o, n in done}
+        json.dump({m.get(k, k): v for k, v in names.items()},
+                  open(os.path.join(vdir, "versora-names.json"), "w", encoding="utf-8"), indent=1)
+    _log_moves(log_f, done)
     print(f"organize: moved {len(done)} file(s). Undo with: versora.py organize {root} --undo")
     return len(done)
 
@@ -486,29 +624,39 @@ def undo_organize(root, log_f, a):
         print("organize --undo: nothing to undo (no log found)")
         return 0
     done = json.load(open(log_f, encoding="utf-8"))
-    back = []
-    for old, new in done:
-        src, dst = os.path.join(root, new[1:]), os.path.join(root, old[1:])
-        if os.path.exists(src) and not os.path.exists(dst):
-            back.append((src, dst, old, new))
+    where, back = {}, []                      # where: simulated location -> exists
+    exists = lambda p: where.get(p, os.path.exists(os.path.join(root, p[1:])))
+    for old, new in reversed(done):
+        if exists(new) and not exists(old):
+            back.append((os.path.join(root, new[1:]), os.path.join(root, old[1:]), old, new))
+            where[new], where[old] = False, True
     for _s, _d, old, new in back:
         print(f"  {new}  ->  {old}")
-    print(f"organize --undo: {len(back)} file(s) go back" + (" (dry run)" if a.dry_run else ""))
+    print(f"organize --undo: {len(back)} step(s) back" + (" (dry run)" if a.dry_run else ""))
     if a.dry_run:
         return 0
-    mapping = {n.lower(): o for _s, _d, o, n in back}
-    for src, dst, _o, _n in back:
+    mapping = {}
+    for src, dst, old, new in back:
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.move(src, dst)
+        for k, v in mapping.items():
+            if v.lower() == new.lower():
+                mapping[k] = old
+        mapping.setdefault(new.lower(), old)
+    for src, _d, _o, _n in back:
         try:
             os.rmdir(os.path.dirname(src))          # only removes the folder when it is empty
         except OSError:
             pass
+    names_f = os.path.join(root, "ventoy", "versora-names.json")
+    if os.path.exists(names_f):
+        os.remove(names_f)
     jf = os.path.join(root, "ventoy", "ventoy.json")
     if os.path.exists(jf) and mapping:
-        cfg = json.load(open(jf, encoding="utf-8"))
+        cfg = json.load(open(jf, encoding="utf-8-sig"))
         json.dump(_remap(cfg, mapping), open(jf, "w", encoding="utf-8"), indent=4, ensure_ascii=False)
     os.remove(log_f)
-    print("run sync again to refresh the menu names")
+    print("turn AutoSync off before this, or it renames them again. Then: sync --keep-names")
     return len(back)
 
 
@@ -523,8 +671,55 @@ def dir_aliases(images):
     for d, parts in sorted(dirs.items()):
         label = folder_label(parts)
         if label:
-            out.append({"dir": d, "alias": label})
+            # Ventoy compares paths case-sensitively and a FAT stick can report "iso" for "ISO": add each spelling
+            for v in dict.fromkeys([d, d.lower(), d.upper()]):
+                out.append({"dir": v, "alias": label})
     return out
+
+
+def prune_old_themes(troot, apply=True):
+    """Older releases shipped versora-clay-v1.0.9, so every update added another copy of every theme. Keep ONE copy of each
+    theme folder, with the plain name (versora-clay), and drop old per-resolution folders (versora-clay-1024x768).
+    Returns the folder names that were (or would be) removed or renamed."""
+    if not os.path.isdir(troot):
+        return []
+    names = set(os.listdir(troot))
+    groups, done = {}, []
+    for d in sorted(names):
+        full = os.path.join(troot, d)
+        if not os.path.isdir(full):
+            continue
+        if re.fullmatch(r"versora-[a-z]+-\d{3,4}x\d{3,4}(?:-v\d+(?:\.\d+)*)?", d):        # old per-resolution folders
+            done.append(d)
+            if apply:
+                shutil.rmtree(full)
+            continue
+        m = re.fullmatch(r"(versora-[a-z]+(?:-compact|-large|-xlarge)?)-v(\d+(?:\.\d+)*)", d)
+        if m:
+            groups.setdefault(m.group(1), []).append((tuple(int(x) for x in m.group(2).split(".")), d))
+    for base, items in groups.items():
+        items.sort()
+        if base in names:                          # the plain-named folder wins, every versioned copy goes
+            old = [d for _v, d in items]
+        else:                                      # keep the newest one, under the plain name
+            old = [d for _v, d in items[:-1]]
+            if apply:
+                os.rename(os.path.join(troot, items[-1][1]), os.path.join(troot, base))
+            done.append(items[-1][1] + " -> " + base)
+        for d in old:
+            done.append(d)
+            if apply:
+                shutil.rmtree(os.path.join(troot, d))
+    return done
+
+
+def theme_paths_ok(root, cfg):
+    """every theme.txt that ventoy.json points at really exists"""
+    for key in ("theme", "theme_legacy"):
+        for f in _theme_files(cfg, key):
+            if not os.path.exists(os.path.join(root, f.lstrip("/").replace("/", os.sep))):
+                return False
+    return True
 
 
 # ------------------------------------------------------------------ sync
@@ -566,23 +761,32 @@ def scan_images(root):
     return sorted(out)
 
 
-def build_aliases(images, order, with_size):
-    rows = []
+def build_aliases(images, order, with_size, names=None):
+    rows, names = [], names or {}
     for path, size in images:
-        rows.append([path, parse_name(path, order), size])
+        rows.append([path, parse_name(names.get(path.lower(), path), order), size])      # renamed: parse the original
     seen = {}
     for r in rows:
         seen.setdefault(r[1], []).append(r)
     for name, grp in seen.items():
         if len(grp) > 1:
             for i, r in enumerate(grp):
-                a = arch_of(os.path.basename(r[0]))
-                arches = {arch_of(os.path.basename(x[0])) for x in grp}
+                a = arch_of(names.get(r[0].lower(), os.path.basename(r[0])))
+                arches = {arch_of(names.get(x[0].lower(), os.path.basename(x[0]))) for x in grp}
                 r[1] = name + (f" {a}" if a and len(arches) > 1 else f" ({i + 1})")
     if with_size:
         for r in rows:
-            r[1] += f" \u00b7 {_human(r[2])}"
+            r[1] += f", {_human(r[2])}"
     return rows
+
+
+def is_generated(e):
+    """True for an alias this tool wrote earlier (any order, with or without size), even if the state file is lost"""
+    path, alias = e.get("image"), e.get("alias", "")
+    if not path:
+        return False
+    bare = re.sub(r"(?:, | - | \u00b7 )[\d.]+ (?:B|KB|MB|GB|TB)$", "", alias)
+    return bare.replace(",", "") in {parse_name(path, o).replace(",", "") for o in ("name version edition", "name edition version")}
 
 
 def update_theme_stats(tdir, used, free, total, nimg, fs):
@@ -643,22 +847,43 @@ def sync(root, a):
         sys.exit(f"no 'ventoy' folder in {root} - pass the USB data partition root")
     if not a.no_organize:
         organize(root, a)
+        if not getattr(a, "keep_names", False):
+            rename_isos(root, a)
     jf = os.path.join(vdir, "ventoy.json")
-    cfg = json.load(open(jf, encoding="utf-8")) if os.path.exists(jf) else {}
+    cfg = json.load(open(jf, encoding="utf-8-sig")) if os.path.exists(jf) else {}
     state_f = os.path.join(vdir, "versora-aliases.json")
     mine = _load_state(state_f)
     mine_img, mine_dir = set(mine["image"]), set(mine["dir"])
 
     images = scan_images(root)
-    rows = build_aliases(images, a.order, a.size)
+    rows = build_aliases(images, a.order, a.size, load_names(root))
     old_alias = cfg.get("menu_alias", [])
-    manual = [e for e in old_alias if not (e.get("image") in mine_img or e.get("dir") in mine_dir)]
+    manual = [e for e in old_alias if not (e.get("image") in mine_img or e.get("dir") in mine_dir or is_generated(e))]
     manual_paths = {e.get("image") for e in manual if "image" in e}
     manual_dirs = {e.get("dir") for e in manual if "dir" in e}
     gen_dirs = [e for e in dir_aliases(images) if e["dir"] not in manual_dirs]
     gen = [{"image": p, "alias": n} for p, n, _ in rows if p not in manual_paths]
     cfg["menu_alias"] = manual + gen_dirs + gen
+    troot_ = os.path.join(vdir, "themes")
+    removed = prune_old_themes(troot_, apply=not a.dry_run)
+    for r in removed:
+        print("  old theme folder " + ("would go: " if a.dry_run else "removed: ") + r)
+    if cfg.get("theme") and not a.dry_run and not theme_paths_ok(root, cfg):        # the folders they pointed at are gone
+        prefs1 = load_prefs(vdir)
+        files = _theme_files(cfg)
+        names1 = [n for n in (_theme_of(f) for f in files) if n] or ["all"]
+        variant1 = prefs1.get("variant") or (_variant_of(files[0]) if files else "standard")
+        blocks, _ = make_theme_blocks(troot_, names1 if names1 != ["all"] else ["all"], variant1, prefs1.get("theme") or "clay")
+        cfg.update(blocks)
+        apply_prefs(cfg, {k: v for k, v in prefs1.items() if k not in ("theme", "variant")}, troot_)
+        print("theme paths refreshed")
+    if "theme" not in cfg and scan_themes(troot_):                  # fresh USB: all themes, no manual ventoy.json needed
+        prefs0 = load_prefs(vdir)
+        blocks, _ = make_theme_blocks(troot_, ["all"], prefs0.get("variant") or "standard", prefs0.get("theme") or "clay")
+        cfg.update(blocks)
+        print("fresh USB: theme settings written (all themes, clay first)")
     ensure_tree(cfg)
+    install_f5(vdir, cfg, load_prefs(vdir).get("f5") != "classic", write=not a.dry_run)
     for e in gen_dirs:
         print(f"  folder {e['dir']:52.52s} -> {e['alias']}")
     for p, n, _ in rows:
@@ -766,7 +991,7 @@ def find_roots():
             cands = [f"{chr(65 + i)}:\\" for i in range(26) if mask & (1 << i)]
         else:
             cands = []
-            for line in open("/proc/mounts"):
+            for line in (open("/proc/mounts") if os.path.exists("/proc/mounts") else []):
                 mnt = line.split()[1].replace("\\040", " ")
                 if mnt.startswith(("/media/", "/run/media/", "/mnt/", "/Volumes/")):
                     cands.append(mnt)
@@ -831,16 +1056,34 @@ def watch(a):
         except OSError:
             pass
 
+    if not a.once:
+        global _LOCK
+        _LOCK = _lock()
+        if _LOCK is None:
+            print("AutoSync is already running.")
+            return
+        try:
+            open(PIDFILE, "w").write(str(os.getpid()))
+        except OSError:
+            pass
     sizes, last, first = {}, {}, set()
-    ready = make_ready(sizes, a.settle)
+    settled = make_ready(sizes, a.settle)
+    seen_ready = {}
+
+    def ready(path):
+        if path not in seen_ready:
+            seen_ready[path] = settled(path)
+        return seen_ready[path]
+
     log("Versora watch started (every %ss)" % a.interval)
     while True:
+        seen_ready.clear()
         for root in find_roots():
-            ns = _ap.Namespace(dry_run=False, undo=False, no_organize=False, order="name edition version", size=False,
+            ns = _ap.Namespace(dry_run=False, undo=False, no_organize=False, order="name version edition", size=True,
                                theme=None, ready=ready)
             try:
                 sig = tuple(scan_images(root))
-                if root not in first or plan_moves(root, ready) or sig != last.get(root):
+                if root not in first or plan_moves(root, ready) or plan_renames(root, ready) or sig != last.get(root):
                     buf = io.StringIO()
                     old = sys.stdout
                     sys.stdout = buf
@@ -859,6 +1102,275 @@ def watch(a):
         if a.once:
             return
         time.sleep(a.interval)
+
+
+# ------------------------------------------------------------------ autostart (no scripts needed)
+PIDFILE = os.path.join(os.path.expanduser("~"), ".versora-watch.pid")
+
+
+LOCKFILE = os.path.join(os.path.expanduser("~"), ".versora-watch.lock")
+_LOCK = None
+
+
+def _lock():
+    """open file holding an exclusive lock, or None when a running watcher holds it. Freed by the OS on exit."""
+    try:
+        f = open(LOCKFILE, "a")
+        if os.name == "nt":
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f
+    except OSError:
+        return None
+
+
+def _pid_alive(pid):
+    try:
+        if os.name == "nt":
+            import ctypes
+            h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)        # PROCESS_QUERY_LIMITED_INFORMATION
+            if not h:
+                return False
+            ctypes.windll.kernel32.CloseHandle(h)
+            return True
+        os.kill(pid, 0)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def _stop_watch():
+    free = _lock()
+    if free is not None:                      # nobody holds the lock: the PID file is stale, kill nothing
+        free.close()
+        return False
+    try:
+        pid = int(open(PIDFILE).read().strip())
+    except (OSError, ValueError):
+        return False
+    if pid == os.getpid() or not _pid_alive(pid):
+        return False
+    try:
+        if os.name == "nt":
+            import subprocess
+            subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True)
+        else:
+            os.kill(pid, 15)
+        for _ in range(30):                                   # wait until it is really gone
+            if not _pid_alive(pid):
+                break
+            time.sleep(0.1)
+        try:
+            os.remove(PIDFILE)
+        except OSError:
+            pass
+        return True
+    except OSError:
+        return False
+
+
+def _autostart_paths():
+    home = os.path.expanduser("~")
+    if os.name == "nt":
+        local = os.environ.get("LOCALAPPDATA", os.path.join(home, "AppData", "Local"))
+        start = os.path.join(os.environ.get("APPDATA", os.path.join(home, "AppData", "Roaming")),
+                             "Microsoft", "Windows", "Start Menu", "Programs", "Startup")
+        return os.path.join(local, "Versora", "versora.py"), os.path.join(start, "Versora AutoSync.vbs")
+    if sys.platform == "darwin":
+        return (os.path.join(home, ".versora", "versora.py"),
+                os.path.join(home, "Library", "LaunchAgents", "com.versora.autosync.plist"))
+    return (os.path.join(home, ".local", "share", "versora", "versora.py"),
+            os.path.join(home, ".config", "autostart", "versora-autosync.desktop"))
+
+
+def _systemd(on, py="", script=""):
+    """Linux: also a systemd user service, because i3 / Hyprland / Sway ignore ~/.config/autostart"""
+    import subprocess
+    if os.name == "nt" or sys.platform == "darwin" or not shutil.which("systemctl"):
+        return
+    unit = os.path.join(os.path.expanduser("~"), ".config", "systemd", "user", "versora-autosync.service")
+    run = lambda *c: subprocess.run(["systemctl", "--user", *c], capture_output=True)
+    if on:
+        os.makedirs(os.path.dirname(unit), exist_ok=True)
+        with open(unit, "w", encoding="utf-8") as f:
+            f.write('[Unit]\nDescription=Versora AutoSync\n\n[Service]\nExecStart="%s" "%s" watch\n\n'
+                    '[Install]\nWantedBy=default.target\n' % (py, script))
+        run("daemon-reload")
+        run("enable", "versora-autosync.service")
+    elif os.path.exists(unit):
+        run("disable", "--now", "versora-autosync.service")
+        os.remove(unit)
+        run("daemon-reload")
+
+
+def refresh_autostart():
+    """AutoSync runs a copy on the PC: update it when this file is newer, so an upgrade really takes effect"""
+    import filecmp
+    script, entry = _autostart_paths()
+    me = os.path.abspath(__file__)
+    if os.path.exists(entry) and me != script and script_root() and (
+            not os.path.exists(script) or not filecmp.cmp(me, script, shallow=False)):
+        print("updating the AutoSync helper on this PC ...")
+        autostart(True)
+
+
+def _stop_legacy():
+    """Windows: the old autosync-install.ps1 helper has no lock and would keep rewriting ventoy.json with old names"""
+    import subprocess
+    if os.name != "nt":
+        return
+    start = os.path.dirname(_autostart_paths()[1])
+    lnk = os.path.join(start, "Versora AutoSync.lnk")
+    if os.path.exists(lnk):
+        os.remove(lnk)
+    subprocess.run(["powershell", "-NoProfile", "-Command",
+                    "Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne %d -and $_.Name -like 'py*' -and "
+                    "$_.CommandLine -like '*versora.py* watch*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
+                    % os.getpid()], capture_output=True, creationflags=0x08000000)
+
+
+def autostart(on):
+    import subprocess
+    script, entry = _autostart_paths()
+    _stop_legacy()
+    if not on:
+        stopped = _stop_watch()
+        _systemd(False)
+        if os.path.exists(entry):
+            os.remove(entry)
+        print("AutoSync is OFF." + (" The running helper was stopped." if stopped else ""))
+        return
+    os.makedirs(os.path.dirname(script), exist_ok=True)
+    shutil.copy(os.path.abspath(__file__), script)                  # a copy on this PC: works with the USB unplugged
+    py = sys.executable
+    if os.name == "nt":
+        pyw = os.path.join(os.path.dirname(py), "pythonw.exe")
+        py = pyw if os.path.exists(pyw) else py
+        os.makedirs(os.path.dirname(entry), exist_ok=True)
+        with open(entry, "w", encoding="utf-16") as f:
+            f.write('CreateObject("WScript.Shell").Run """%s"" ""%s"" watch", 0, False\r\n' % (py, script))
+    elif sys.platform == "darwin":
+        os.makedirs(os.path.dirname(entry), exist_ok=True)
+        with open(entry, "w", encoding="utf-8") as f:
+            f.write('<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict><key>Label</key><string>com.versora.autosync</string>'
+                    '<key>ProgramArguments</key><array><string>%s</string><string>%s</string><string>watch</string></array>'
+                    '<key>RunAtLoad</key><true/><key>KeepAlive</key><true/></dict></plist>\n' % (py, script))
+    else:
+        os.makedirs(os.path.dirname(entry), exist_ok=True)
+        with open(entry, "w", encoding="utf-8") as f:
+            f.write("[Desktop Entry]\nType=Application\nName=Versora AutoSync\nExec=\"%s\" \"%s\" watch\nX-GNOME-Autostart-enabled=true\n" % (py, script))
+    _stop_watch()
+    kw = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if os.name == "nt":
+        kw["creationflags"] = 0x00000008 | 0x08000000                # DETACHED_PROCESS | CREATE_NO_WINDOW
+    else:
+        kw["start_new_session"] = True
+    subprocess.Popen([py, script, "watch"], **kw)
+    _systemd(True, py, script)
+    print("AutoSync is ON (started now, and at every login).")
+    print("  program:", script)
+    print("  log    :", os.path.join(os.path.expanduser("~"), ".versora-watch.log"))
+    print("Copy ISOs into ISO\\ and tools into Tools\\ on the USB; they sort and name themselves after the copy ends.")
+
+
+def menu():
+    refresh_autostart()
+    while True:
+        roots = find_roots() or ([script_root()] if script_root() else [])
+        print("\nVersora  |  USB found: " + (", ".join(roots) if roots else "none (plug the Ventoy USB in)"))
+        print("AutoSync: " + ("ON" if os.path.exists(_autostart_paths()[1]) else "OFF (choose 2 to name new files automatically)"))
+        print("  1  Sort and name my files now")
+        print("  2  Turn AutoSync ON  (does 1 by itself, forever)")
+        print("  3  Turn AutoSync OFF")
+        print("  4  Save theme / resolution / language for every boot")
+        print("  5  Undo the last sorting")
+        print("  0  Quit")
+        try:
+            c = input("Choose: ").strip()
+        except EOFError:
+            return
+        ns = argparse.Namespace(dry_run=False, undo=False, no_organize=False, order="name version edition", size=True,
+                                theme=None, resolution=None, variant=None, menu_mode=None, language=None, keyboard=None,
+                                timeout=None, f5=None, ready=None)
+        try:
+            if c == "1":
+                for r in resolve_roots([]):
+                    sync(r, ns)
+            elif c == "2":
+                autostart(True)
+            elif c == "3":
+                autostart(False)
+            elif c == "4":
+                for r in resolve_roots([]):
+                    settings(r, ns)
+            elif c == "5":
+                ns.undo = True
+                for r in resolve_roots([]):
+                    organize(r, ns)
+            elif c in ("0", "q", ""):
+                return
+        except SystemExit as e:
+            print(e)
+
+
+# ------------------------------------------------------------------ F5 menu: theme names + active mark
+F5_FILE = "versora_f5.cfg"
+THEME_TITLES = {"fusion": "Fusion", "midnight": "Midnight", "graphite": "Graphite", "verdant": "Verdant", "clay": "Clay",
+                "liquid": "Liquid"}
+
+
+def f5_text(cfg):
+    """GRUB script for the F5 menu. It keeps every original Ventoy F5 entry (language, keyboard, resolution with its [*]
+    mark, power ...) and only replaces 'Theme Select': theme NAMES instead of theme.txt paths, [*] on the active one."""
+    uefi = {_theme_of(f): f for f in _theme_files(cfg, "theme") if _theme_of(f)}
+    legacy = {_theme_of(f): f for f in _theme_files(cfg, "theme_legacy") if _theme_of(f)}
+    names = [n for n in uefi]
+    if len(names) < 2:
+        return None
+
+    def rel(f):                                    # "/ventoy/themes/versora-clay/theme.txt"
+        return f if f.startswith("/") else "/" + f
+    L = ["# Versora F5 menu - written by versora.py, do not edit (delete the VTOY_F5_CMD line in ventoy.json to go back to Ventoy's own)",
+         "vt_enum_video_mode",
+         'submenu "$VTLANG_THEME_SELECT" --class=debug_theme_select --class=F5tool {']
+    for n in names:
+        title = THEME_TITLES.get(n, n.capitalize())
+        pu, pl = rel(uefi[n]), rel(legacy.get(n, uefi[n]))
+        L += ["    unset vtActive",
+              f'    if regexp "/versora-{n}(-compact|-large|-xlarge)?/" "$theme"; then set vtActive="[*]"; fi',
+              f'    menuentry "{title} $vtActive" --class=debug_theme_item --class=debug_theme_select --class=F5tool {{',
+              '        if [ "$grub_platform" = "pc" ]; then',
+              f'            vt_set_theme_path "$vtoy_iso_part{pl}"',
+              "        else",
+              f'            vt_set_theme_path "$vtoy_iso_part{pu}"',
+              "        fi",
+              "    }"]
+    L += ['    menuentry "$VTLANG_RETURN_PREVIOUS" --class=vtoyret VTOY_RET {', "        echo 'Return ...'", "    }", "}",
+          "# all the other original Ventoy F5 entries (language, keyboard, resolution with its [*] mark, power ...)",
+          "set versora_tc=$VTOY_THEME_COUNT",
+          "set VTOY_THEME_COUNT=0",
+          "source $prefix/debug.cfg",
+          "set VTOY_THEME_COUNT=$versora_tc", ""]
+    return "\n".join(L)
+
+
+def install_f5(vdir, cfg, enable=True, write=True):
+    """write ventoy/versora_f5.cfg and point Ventoy's F5 key at it (control VTOY_F5_CMD); off = back to Ventoy's own F5"""
+    path = os.path.join(vdir, F5_FILE)
+    text = f5_text(cfg) if enable else None
+    if text:
+        if write:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+        set_control(cfg, "VTOY_F5_CMD", "configfile $vt_plugin_path/ventoy/" + F5_FILE)
+    else:
+        set_control(cfg, "VTOY_F5_CMD", None)
+        if write and os.path.exists(path):
+            os.remove(path)
 
 
 # ------------------------------------------------------------------ settings (saved for every boot)
@@ -1011,11 +1523,11 @@ def settings(root, a):
     if not os.path.isdir(vdir):
         sys.exit(f"no 'ventoy' folder in {root}")
     jf = os.path.join(vdir, "ventoy.json")
-    cfg = json.load(open(jf, encoding="utf-8")) if os.path.exists(jf) else {}
+    cfg = json.load(open(jf, encoding="utf-8-sig")) if os.path.exists(jf) else {}
     troot = os.path.join(vdir, "themes")
     cur = read_current(cfg)
     new = {k: v for k, v in {"theme": a.theme, "resolution": a.resolution, "variant": a.variant, "menu_mode": a.menu_mode,
-                             "language": a.language, "keyboard": a.keyboard, "timeout": a.timeout}.items() if v}
+                             "language": a.language, "keyboard": a.keyboard, "timeout": a.timeout, "f5": a.f5}.items() if v}
     if not new:
         if sys.stdin.isatty():
             new = ask_settings(cur, scan_themes(troot))
@@ -1029,6 +1541,7 @@ def settings(root, a):
         return
     prefs = check_prefs({**load_prefs(vdir), **new})
     apply_prefs(cfg, prefs, troot)
+    install_f5(vdir, cfg, prefs.get("f5") != "classic", write=not a.dry_run)
     print("saved for every boot: " + ", ".join(f"{k}={v}" for k, v in new.items()))
     if a.dry_run:
         print("dry run: nothing written")
@@ -1047,13 +1560,14 @@ def set_theme(root, name, variant, default, dry):
     troot = os.path.join(vdir, "themes")
     blocks, names = make_theme_blocks(troot, [name], variant, default)
     jf = os.path.join(vdir, "ventoy.json")
-    cfg = json.load(open(jf, encoding="utf-8")) if os.path.exists(jf) else {}
+    cfg = json.load(open(jf, encoding="utf-8-sig")) if os.path.exists(jf) else {}
     cfg.update(blocks)
     prefs = load_prefs(vdir)
     prefs.pop("theme", None)                      # the command line decides the theme and the scale this time
     prefs.pop("variant", None)
     apply_prefs(cfg, prefs, troot)                # resolution, language ... stay as the user saved them
     ensure_tree(cfg)
+    install_f5(vdir, cfg, prefs.get("f5") != "classic", write=not dry)
     print(f"themes: {', '.join(names)}  |  UEFI: {variant}, legacy BIOS: compact  |  {len(blocks['theme']['fonts'])} fonts")
     if dry:
         print("dry run: nothing written")
@@ -1075,11 +1589,13 @@ def set_theme(root, name, variant, default, dry):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["names", "sync", "organize", "settings", "theme", "watch", "selftest"])
+    ap.add_argument("cmd", nargs="?", choices=["names", "sync", "organize", "settings", "theme", "watch", "autostart", "selftest"])
     ap.add_argument("paths", nargs="*")
-    ap.add_argument("--order", default="name edition version")
-    ap.add_argument("--size", action="store_true")
+    ap.add_argument("--order", default="name version edition")
+    ap.add_argument("--size", action="store_true", default=True, help="size after each name (default)")
+    ap.add_argument("--no-size", dest="size", action="store_false", help="names without the file size")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--keep-names", action="store_true", help="sync: leave file names as they are, only set menu names")
     ap.add_argument("--no-organize", action="store_true", help="sync: do not sort files into folders first")
     ap.add_argument("--undo", action="store_true", help="organize: put the files of the last run back")
     ap.add_argument("--theme", help="sync: only this theme's stats | settings: theme that starts")
@@ -1090,10 +1606,19 @@ def main():
     ap.add_argument("--language", help="settings: menu language code, e.g. en_US")
     ap.add_argument("--keyboard", help="settings: keyboard layout, e.g. QWERTY_USA")
     ap.add_argument("--timeout", help="settings: seconds until the first entry boots, or off")
+    ap.add_argument("--f5", choices=["named", "classic"], help="settings: F5 Theme Select with theme names + [*] (named) or Ventoy's own list of paths (classic)")
     ap.add_argument("--interval", type=int, default=15, help="watch: seconds between checks (default 15)")
     ap.add_argument("--settle", type=int, default=20, help="watch: a new file must be unchanged this many seconds (default 20)")
     ap.add_argument("--once", action="store_true", help="watch: check once and stop")
     a = ap.parse_args()
+    if a.cmd is None:
+        menu()
+        return
+    if a.cmd == "autostart":
+        if a.paths[:1] not in (["on"], ["off"]):
+            sys.exit("usage: versora.py autostart on|off")
+        autostart(a.paths[0] == "on")
+        return
     if a.cmd == "selftest":
         sys.exit(1 if selftest() else 0)
     if a.cmd == "names":
@@ -1114,6 +1639,8 @@ def main():
         except KeyboardInterrupt:
             pass
         return
+    if a.cmd == "sync" and not a.dry_run:
+        refresh_autostart()
     roots = resolve_roots(a.paths)
     if a.cmd == "settings" and len(roots) > 1:
         sys.exit("more than one Ventoy USB found, pass the drive: versora.py settings E:\\")

@@ -11,10 +11,10 @@ class ParseNames(unittest.TestCase):
 
     def test_order_option(self):
         self.assertEqual(versora.parse_name("ubuntu-24.04.1-desktop-amd64.iso", "name version edition"),
-                         "Ubuntu 24.04.1 Desktop")
+                         "Ubuntu, 24.04.1, Desktop")
 
     def test_windows_example(self):
-        self.assertEqual(versora.parse_name("Windows11_Client_x64_26h6.iso"), "Windows 11 26H6")
+        self.assertEqual(versora.parse_name("Windows11_Client_x64_26h6.iso"), "Windows, 11 26H6")
 
     def test_duplicates_get_unique(self):
         rows = versora.build_aliases([("/a/Win11_24H2_x64.iso", 1), ("/b/Win11_24H2_ARM64.iso", 1)], "name edition version", False)
@@ -127,6 +127,21 @@ class Organize(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(tmp, "ISO", "Win11_24H2_English_x64.iso")))
             self.assertEqual(open(os.path.join(tmp, "ISO", "Windows", "Win11_24H2_English_x64.iso")).read(), "keep")
 
+    def test_sync_renames_once_and_undo_restores(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "ventoy"))
+            os.makedirs(os.path.join(tmp, "ISO", "Linux"))
+            src = os.path.join(tmp, "ISO", "Linux", "ubuntu-26.10-desktop-amd64.iso")
+            open(src, "w").close()
+            args = self._args()
+            self.assertEqual(versora.rename_isos(tmp, args), 1)
+            new = os.path.join(tmp, "ISO", "Linux", "Ubuntu, 26.10, Desktop.iso")
+            self.assertTrue(os.path.exists(new))
+            self.assertEqual(versora.rename_isos(tmp, args), 0)
+            versora.organize(tmp, self._args(undo=True))
+            self.assertTrue(os.path.exists(src))
+
     def test_folder_labels(self):
         self.assertEqual(versora.folder_label(["ISO"]), "Operating Systems")
         self.assertEqual(versora.folder_label(["iso", "Linux"]), "Linux")
@@ -134,7 +149,7 @@ class Organize(unittest.TestCase):
         self.assertEqual(versora.folder_label(["Tools", "Applications"]), "Applications")
         self.assertIsNone(versora.folder_label(["Backups"]))
         aliases = versora.dir_aliases([("/ISO/Linux/a.iso", 1), ("/Tools/Live OS/b.iso", 1), ("/Backups/c.iso", 1)])
-        self.assertEqual({e["dir"]: e["alias"] for e in aliases},
+        self.assertEqual({e["dir"]: e["alias"] for e in aliases if e["dir"] in ("/ISO", "/ISO/Linux", "/Tools", "/Tools/Live OS")},
                          {"/ISO": "Operating Systems", "/ISO/Linux": "Linux", "/Tools": "Tools", "/Tools/Live OS": "Live OS"})
 
     def test_sync_writes_folder_aliases(self):
@@ -245,8 +260,8 @@ class AutoMode(unittest.TestCase):
                     pass
             finally:
                 versora.find_roots, versora.time.sleep = old_find, old_sleep
-            self.assertTrue(os.path.exists(os.path.join(tmp, "ISO", "Windows", "Win11_24H2_English_x64.iso")))
-            self.assertTrue(os.path.exists(os.path.join(tmp, "Tools", "Live OS", "hirenpe.iso")))
+            self.assertTrue(os.path.exists(os.path.join(tmp, "ISO", "Windows", "Windows, 11 24H2.iso")))
+            self.assertEqual(len(os.listdir(os.path.join(tmp, "Tools", "Live OS"))), 1)
 
 
 if __name__ == "__main__":

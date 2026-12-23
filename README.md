@@ -138,12 +138,12 @@ The same flow works in all six themes.
 - **9-slice ready.** Panels, rows, buttons and tags come pre-cut into nine pieces for any size.
 - **Consistent branding.** A custom Versora mark with a matching logo and icon for every theme.
 - **Name parser.** `tools/versora.py` turns long ISO file names into clean menu names, for example `Windows11_Client_x64_26h6.iso` becomes `Windows 11 26H6`.
-- **AutoSync.** Run `ventoy/versora-tools/setup.bat` once. After that, files you copy into `ISO` and `Tools` sort and name themselves. See [SETUP.md](SETUP.md).
+- **AutoSync.** Run `python ventoy/versora-tools/versora.py autostart on` once. After that, files you copy into `ISO` and `Tools` sort and name themselves. See [Setup](#-setup-in-5-minutes).
 - **Automatic folders.** Drop every ISO loose into `ISO` and every tool loose into `Tools`; `versora.py sync` sorts them into `Linux`, `Windows`, `BSD`, `Other` and `Live OS`, `Applications`, `Other`, and the menu shows **Operating Systems**, **Linux**, **Windows**, **Live OS** and so on. See [Automatic folders](#-automatic-folders-operating-systems-and-tools).
 - **Settings that stay.** `versora.py settings` saves theme, resolution, menu mode, language, keyboard and timeout for every next boot. See [Save your settings](#-save-your-settings-for-every-boot).
 - **Live drive stats.** `versora.py sync` writes real used, free and total space, the image count and the file system into the theme and redraws the ring gauges.
 - **One layout for every resolution.** Components are anchored to the screen edges and centre, so a single theme folder fits 1024x768 up to 4K. The header sits in the top corners, the controls and the drive stats in the bottom corners, and the menu box in the centre.
-- **Clean theme picker.** All six themes are installed together. **F5 > Theme Select** lists only the six theme names; the screen size is changed on Ventoy's own **F5 > Resolution Configuration** page.
+- **Clean theme picker.** All six themes are installed together. **F5 > Theme Select** is the first F5 entry. It lists the six theme *names* (not file paths) and marks the active one with `[*]`; the screen size is changed on Ventoy's own **F5 > Resolution Configuration** page, which marks the current mode with `[*]`.
 - **Switch theme with one command.** `python tools/versora.py theme clay E:\` (or `all`, with `--default clay`).
 - **Restart to BIOS from the menu.** The top-right chip **F6 · BIOS** opens a small menu: restart to BIOS / UEFI setup, restart, shut down.
 
@@ -352,7 +352,7 @@ These are emulator runs of a real Ventoy install (MBR layout), not real hardware
 - **My F5 changes (theme, resolution) are gone after a restart.** That is how Ventoy works: the F5 menu only changes the current boot and Ventoy's GRUB cannot write to the USB. Save them once on the PC with `python tools/versora.py settings <USB drive>`, see [Save your settings](#-save-your-settings-for-every-boot).
 - **Files are not in folders / the folder shows as `[ISO]`.** Run `python tools/versora.py sync <USB drive>`. Folder names and sorting are done there, see [Automatic folders](#-automatic-folders-operating-systems-and-tools).
 - **Menu names are the long file names.** Run `python tools/versora.py sync <USB drive>`, see [Clean OS names](#-clean-os-names-name-parser).
-- **Used / free numbers show `--` and "run sync".** GRUB cannot read the disk, so `sync` writes the numbers into the themes. On Windows double-click `tools/sync.bat`, type the USB drive letter, done. On Linux/macOS run `tools/sync.sh /path/to/usb`. Run it again after adding ISOs.
+- **Used / free numbers show `--` and "run sync".** GRUB cannot read the disk, so `sync` writes the numbers into the themes. Double-click `ventoy/versora-tools/versora.py` and choose **1** (or run `python versora.py sync`). It finds the USB by itself. With AutoSync on you never have to do this by hand.
 
 ---
 
@@ -364,12 +364,12 @@ Ventoy shows the file name of every image. `tools/versora.py` reads the names on
 
 | File name | Menu name |
 |:---:|:---:|
-| `Windows11_Client_x64_26h6.iso` | Windows 11 26H6 |
-| `Win10_22H2_English_x64v1.iso` | Windows 10 22H2 |
-| `ubuntu-24.04.1-desktop-amd64.iso` | Ubuntu Desktop 24.04.1 |
-| `Fedora-Workstation-Live-x86_64-40-1.14.iso` | Fedora Workstation 40 |
-| `debian-12.5.0-amd64-netinst.iso` | Debian Netinst 12.5.0 |
-| `kali-linux-2024.1-live-amd64.iso` | Kali Linux Live 2024.1 |
+| `Windows11_Client_x64_26h6.iso` | Windows, 11 26H6, 6.4 GB |
+| `Win10_22H2_English_x64v1.iso` | Windows, 10 22H2, 5.8 GB |
+| `ubuntu-24.04.1-desktop-amd64.iso` | Ubuntu, 24.04.1, Desktop, 5.7 GB |
+| `Fedora-Workstation-Live-x86_64-40-1.14.iso` | Fedora, 40, Workstation, 2.2 GB |
+| `debian-12.5.0-amd64-netinst.iso` | Debian, 12.5.0, Netinst, 629 MB |
+| `kali-linux-2024.1-live-amd64.iso` | Kali Linux, 2024.1, Live, 4.3 GB |
 
 </div>
 
@@ -394,8 +394,8 @@ python tools/versora.py sync /media/you/Ventoy
 | Option | Effect |
 |:---:|:---:|
 | `--dry-run` | Show the result and write nothing |
-| `--order "name version edition"` | `Ubuntu 24.04.1 Desktop` instead of `Ubuntu Desktop 24.04.1` |
-| `--size` | Add the file size to each name |
+| `--order "name edition version"` | `Ubuntu, Desktop, 24.04.1` instead of `Ubuntu, 24.04.1, Desktop` |
+| `--no-size` | Leave the file size off the names |
 | `--theme fusion` | Update the stats of one theme only |
 | `--no-organize` | Do not sort files into folders first |
 
@@ -406,11 +406,24 @@ Run the parser tests with `python -m unittest discover -s tools/tests`. Names it
 > **Note**
 > Ventoy menu rows contain only an icon and a name, so the per-row size and type columns of the design are not shown in the boot menu. The breadcrumb text and the first look of the stat rings are static until you run `sync`.
 
+### 🚀 Setup in 5 minutes
+
+1. **Need:** a USB stick with Ventoy installed, and Python 3 on the PC you copy files from (<https://www.python.org/downloads/>, tick *Add python.exe to PATH*). Python only runs on the PC, never on the USB and never while booting.
+2. **Install:** unzip `versora-v<version>.zip` into the **root of the Ventoy USB** (the big partition, not VTOYEFI). It adds only `ventoy/themes/` and `ventoy/versora-tools/versora.py`. Updating? Unzip over the old files; the theme folders have fixed names, so nothing is duplicated.
+3. **Copy your files** loose into `ISO` (operating systems) and `Tools` (Hiren's, Clonezilla, Tails ...). Do not make sub-folders yourself.
+4. **Run once:** double-click `ventoy/versora-tools/versora.py` (or `python versora.py`).
+   * **1** sorts and names everything now. On a fresh USB it also writes the theme settings (all themes, Clay first). Old duplicate theme folders from earlier releases are removed.
+   * **2** turns on AutoSync, so new files sort and name themselves from now on.
+   * **4** saves theme, resolution, UI scale, language and keyboard for every boot.
+5. **Boot.** You see **Operating Systems** and **Tools**, with Linux, Windows, Live OS and Applications inside. **F5 > Theme Select** shows theme names with `[*]` on the active one.
+
+Where things go: your tools are loose in `Tools/`; the parser and helper are in `ventoy/versora-tools/` and are never listed in the boot menu. Something wrong? `python versora.py sync --dry-run` shows what would happen; `python versora.py organize --undo` puts the last sorted files back.
+
 ### 🤖 AutoSync (no manual run)
 
-Run **`setup.bat`** once (Windows, in `ventoy\versora-tools` on the USB). A small hidden helper then starts with Windows, finds the Ventoy USB by itself, waits until a copy has finished and runs the sorting and naming described below. Linux/macOS: `nohup ventoy/versora-tools/autosync.sh &`. Turn off: `autosync-uninstall.ps1`. Step-by-step guide: [SETUP.md](SETUP.md).
+Run **`python ventoy/versora-tools/versora.py autostart on`** once (or double-click `versora.py` and choose **2**). A small hidden helper then starts with your PC, finds the Ventoy USB by itself, waits until a copy has finished and runs the sorting and naming described below. Turn it off with `autostart off` (menu **3**). It needs Python 3 and no other file: no batch or PowerShell scripts.
 
-The helper scripts install into `ventoy/versora-tools/`, never into a root `tools` folder, so they cannot mix with your own `Tools` folder of ISOs. The USB drive letter is optional in every command: `versora.py sync` finds it.
+The helper lives in `ventoy/versora-tools/`, never in a root `tools` folder, so it cannot mix with your own `Tools` folder of ISOs. The USB drive letter is optional in every command: `versora.py sync` finds it.
 
 ### 🗂 Automatic folders (Operating Systems and Tools)
 
@@ -422,7 +435,7 @@ Ventoy shows the folders that really exist on the USB and has no virtual folders
 | `Tools/` | `Tools/Live OS`, `Tools/Applications`, `Tools/Other` | **Tools** > Live OS, Applications, Other |
 
 ```bash
-python tools/versora.py sync E:\                 # sort + clean names + folder names + stats (Windows: tools/sync.bat)
+python tools/versora.py sync E:\                 # sort + clean names + folder names + stats
 python tools/versora.py organize E:\ --dry-run   # only preview what would move
 python tools/versora.py organize E:\ --undo      # put the files of the last run back
 ```
@@ -443,7 +456,7 @@ python tools/versora.py settings E:\ --theme clay --resolution 1920x1080
 python tools/versora.py settings E:\ --menu-mode tree --language en_US --keyboard QWERTY_USA --timeout off
 ```
 
-On Windows double-click `tools/settings.bat`, on Linux/macOS run `tools/settings.sh /path/to/usb`.
+Or double-click `versora.py` and choose **4**.
 
 <div align="center">
 
@@ -616,3 +629,10 @@ If Versora makes your boot menu better, consider giving it a ⭐
 [**Download the latest release**](https://github.com/hossain-shifat/Versora/releases/latest)
 
 </div>
+
+## File names
+
+`sync` and AutoSync rename each `.iso` to its parsed name, for example `ubuntu-26.10-desktop-amd64.iso` becomes `Ubuntu, 26.10, Desktop.iso`. The boot menu adds the size. Original names are kept in `ventoy/versora-names.json`.
+
+- `sync --keep-names` leaves file names alone.
+- `organize --undo` restores the original names and places. Turn AutoSync off first.
