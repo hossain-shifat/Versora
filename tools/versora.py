@@ -451,7 +451,7 @@ def plan_moves(root, ready=None):
         base = os.path.join(root, d)
         names = sorted(os.listdir(base))
         for f in names:
-            if f in seen or f.startswith(".") or not os.path.isfile(os.path.join(base, f)) or not f.lower().endswith(EXTS):
+            if f in seen or f == HEADER or f.startswith(".") or not os.path.isfile(os.path.join(base, f)) or not f.lower().endswith(EXTS):
                 continue
             if ready is not None and not ready(os.path.join(base, f)):
                 seen.add(f)
@@ -511,21 +511,71 @@ def os_of(name):
     return "linux"
 
 
+NOT_APP_ICONS = {"active", "bin", "boot", "c", "cancel", "cfg", "check", "cmd", "copy", "crt", "dir", "doc", "file", "fm",
+                 "go-previous", "help", "img", "info", "lang", "lua", "mem", "mod", "mode_text", "mp3", "mp4", "net", "os",
+                 "part", "pass", "pf2", "png", "py", "rename", "screen", "search", "select", "settings", "sh", "sort",
+                 "space", "strcase", "terminal", "trash", "txt", "vhd", "wim", "header"}
+ICON_ALIASES = (("windows11", "windows11"), ("windows10", "windows10"), ("windows8", "windows8"), ("windows", "windows"),
+                ("hiren", "boot_windows"), ("macos", "macOS"), ("gparted", "partitions"), ("clonezilla", "backup"),
+                ("memtest", "memtest86"), ("partedmagic", "partedmagic"))
+
+
+def icon_for(name, stems):
+    """file name (without .png) in ventoy/versora-icons that fits a parsed OS / app name"""
+    n = re.sub(r"[^a-z0-9]", "", name.lower())
+    for word, icon in ICON_ALIASES:
+        if word in n and icon in stems:
+            return icon
+    hits = [s for s in stems if s not in NOT_APP_ICONS and not s.startswith(("debug_", "vtoy", "iso", "power_"))
+            and len(re.sub(r"[^a-z0-9]", "", s.lower())) >= 4 and re.sub(r"[^a-z0-9]", "", s.lower()) in n]
+    if hits:
+        return max(hits, key=len)
+    return "linux" if os_of(name) != "windows" and "linux" in stems else "iso"
+
+
 def install_icons(root, images, originals):
-    """copy ventoy/versora-icons/<os>.png into every theme as icons/vs-<os>.png, return Ventoy menu_class entries"""
+    """put the icons in use into every theme as icons/vs-<name>.png, return Ventoy menu_class entries"""
     vdir = os.path.join(root, "ventoy")
     src = os.path.join(vdir, "versora-icons")
-    if not os.path.isdir(src):
+    stems = {os.path.basename(p)[:-4] for p in glob.glob(os.path.join(src, "*.png"))}
+    if not stems:
         return []
-    for icons in glob.glob(os.path.join(vdir, "themes", "versora-*", "icons")):
-        for png in glob.glob(os.path.join(src, "*.png")):
-            shutil.copyfile(png, os.path.join(icons, "vs-" + os.path.basename(png)))
     out = []
     for path, _size in images:
         stem = os.path.splitext(os.path.basename(path))[0]
-        key = os_of(parse_name(originals.get(path.lower(), path)))
-        out.append({"key": stem, "class": "vs-" + key})
+        out.append({"key": stem, "class": "vs-" + icon_for(parse_name(originals.get(path.lower(), path)), stems)})
+    used = {e["class"][3:] for e in out} | {"header"}
+    for icons in glob.glob(os.path.join(vdir, "themes", "versora-*", "icons")):
+        for old in glob.glob(os.path.join(icons, "vs-*.png")):
+            os.remove(old)
+        for name in used & stems:
+            shutil.copyfile(os.path.join(src, name + ".png"), os.path.join(icons, f"vs-{name}.png"))
     return sorted(out, key=lambda e: -len(e["key"]))
+
+
+ENV_FILE = "versora-env"      # GRUB environment block: the theme picked in the boot menu
+
+
+def reset_env(vdir, keep=True):
+    """the boot menu can only overwrite an existing file, so create it (4 KB, so NTFS keeps it outside the file table)"""
+    f = os.path.join(vdir, ENV_FILE)
+    if keep and os.path.exists(f):
+        return
+    head = b"# GRUB Environment Block\n"
+    with open(f, "wb") as h:
+        h.write(head + b"#" * (4096 - len(head)))
+
+
+def fat_variants(entries):
+    """FAT32 short names show up lower case in Ventoy (ISO -> iso): repeat those aliases with that spelling"""
+    out = []
+    for e in entries:
+        p = e.get("image", "")
+        parts = p.split("/")
+        if len(parts) > 2 and parts[1].isupper() and len(parts[1]) <= 8:
+            parts[1] = parts[1].lower()
+            out.append(dict(e, image="/".join(parts)))
+    return out
 
 
 CHAR_PX = {"11": 7, "14": 8, "16": 10, "22": 13}
@@ -554,16 +604,34 @@ def table_themes(root, widths):
             fonts.add(f"/ventoy/themes/fonts/{m[2]}{kind}-{px}.pf2")
             char = CHAR_PX[px]
         txt = re.sub(r'(?m)^\+ label \{[^\n]*id = "vs_col_\w+"[^\n]*\}\n', "", txt)
-        head = re.search(r'(?m)^\+ label \{ left = (\d+%)([+-]\d+) (top = [^\n]*?)text = "NAME" (font = [^\n]*?)\}\n', txt)
-        if head:
-            x, extra = int(head[2]), ""
-            for title, width in zip(("VERSION", "EDITION", "SIZE"), widths):
-                x += width * char
-                extra += (f'+ label {{ left = {head[1]}{x:+d} {head[3]}text = "{title}" {head[4]}'
-                          f'id = "vs_col_{title.lower()}" }}\n')
-            txt = txt[:head.end()] + extra + txt[head.end():]
+        txt = re.sub(r'(?m)^\+ (?:label \{[^\n]*text = "NAME"|image \{[^\n]*"column-header\.png")[^\n]*\n', "", txt)
         open(tf, "w", encoding="utf-8", newline="\n").write(txt)
     return fonts
+
+
+HEADER = "!header.vtoy"     # placeholder row for the column headings; ventoy_grub.cfg makes Enter do nothing on it
+OLD_HEADER = "!header.iso"
+
+
+def header_rows(root, images, widths):
+    """put a heading row in every folder that lists images, return its menu_alias entries"""
+    want = {p.rsplit("/", 1)[0] for p, _s in images}
+    for dp, dn, fn in os.walk(root):
+        dn[:] = [d for d in dn if not d.startswith(".") and d.lower() not in ("ventoy", "system volume information", "$recycle.bin")]
+        rel = os.path.relpath(dp, root).replace("\\", "/")
+        if OLD_HEADER in fn:
+            os.remove(os.path.join(dp, OLD_HEADER))
+        if HEADER in fn and ("" if rel == "." else "/" + rel) not in want:
+            os.remove(os.path.join(dp, HEADER))                     # folder has no images any more
+    title = "".join(t.ljust(w) for t, w in zip(("NAME", "VERSION", "EDITION"), widths)) + "SIZE"
+    out = []
+    for d in sorted(want):
+        f = os.path.join(root, d.lstrip("/"), HEADER)
+        if not os.path.exists(f):
+            with open(f, "wb") as h:
+                h.write(bytes(65536))                               # Ventoy hides images under 32 KB
+        out.append({"image": d + "/" + HEADER, "alias": title})
+    return out
 
 
 def load_names(root):
@@ -583,7 +651,7 @@ def plan_renames(root, ready=None):
             rel = "/" + os.path.relpath(dp, root).replace("\\", "/")
             for f in sorted(fn):
                 stem, ext = os.path.splitext(f)
-                if ext.lower() != ".iso" or f.startswith("."):
+                if ext.lower() != ".iso" or f.startswith(".") or f == HEADER:
                     continue
                 orig = names.get((rel + "/" + f).lower())
                 base = parse_name(orig or f) if orig or ", " not in stem else stem.replace(",", "")
@@ -719,6 +787,8 @@ def undo_organize(root, log_f, a):
         mapping.setdefault(new.lower(), old)
     for src, _d, _o, _n in back:
         try:
+            if os.listdir(os.path.dirname(src)) == [HEADER]:
+                os.remove(os.path.join(os.path.dirname(src), HEADER))
             os.rmdir(os.path.dirname(src))          # only removes the folder when it is empty
         except OSError:
             pass
@@ -830,7 +900,7 @@ def scan_images(root):
             rel = ""
         dn[:] = [d for d in dn if not d.startswith(".") and d.lower() not in ("ventoy", "system volume information", "$recycle.bin")]
         for f in fn:
-            if f.lower().endswith(EXTS) and not f.startswith("._"):
+            if f.lower().endswith(EXTS) and not f.startswith("._") and f != HEADER:
                 out.append(("/" + rel + "/" + f if rel else "/" + f, os.path.getsize(os.path.join(dp, f))))
     return sorted(out)
 
@@ -907,14 +977,10 @@ def draw_rings(tdir, fracs):
         big = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
         d = ImageDraw.Draw(big)
         cx, cy, rr, wd = g["cx"] * r_ * S, g["cy"] * r_ * S, g["r"] * r_ * S, g["width"] * r_ * S
+        box = (cx - rr - wd / 2, cy - rr - wd / 2, cx + rr + wd / 2, cy + rr + wd / 2)
+        d.arc(box, 0, 360, fill=rgb + (45,), width=int(wd))
         if frac > 0.002:
-            box = (cx - rr, cy - rr, cx + rr, cy + rr)
-            end = -90 + 360 * min(frac, 0.9999)
-            d.arc(box, -90, end, fill=rgb + (255,), width=int(wd))
-            import math
-            for ang in (-90, end):
-                x = cx + rr * math.cos(math.radians(ang)); y = cy + rr * math.sin(math.radians(ang))
-                d.ellipse((x - wd / 2, y - wd / 2, x + wd / 2, y + wd / 2), fill=rgb + (255,))
+            d.arc(box, -90, -90 + 360 * min(frac, 1.0), fill=rgb + (255,), width=int(wd))
         arc = big.resize((w, h), Image.LANCZOS)
         glow = arc.filter(ImageFilter.GaussianBlur(w * 0.03))
         glow.putalpha(glow.getchannel("A").point(lambda v: int(v * 0.45)))
@@ -939,7 +1005,7 @@ def sync(root, a):
     images = scan_images(root)
     rows = build_aliases(images, a.order, a.size, load_names(root))
     old_alias = cfg.get("menu_alias", [])
-    manual = [e for e in old_alias if not (e.get("image") in mine_img or e.get("dir") in mine_dir or is_generated(e))]
+    manual = [e for e in old_alias if not (e.get("image") in mine_img or e.get("dir") in mine_dir or is_generated(e) or str(e.get("image", "")).endswith("/" + HEADER))]
     manual_paths = {e.get("image") for e in manual if "image" in e}
     manual_dirs = {e.get("dir") for e in manual if "dir" in e}
     gen_dirs = [e for e in dir_aliases(images) if e["dir"] not in manual_dirs]
@@ -964,13 +1030,30 @@ def sync(root, a):
         cfg.update(blocks)
         print("fresh USB: theme settings written (all themes, clay first)")
     ensure_tree(cfg)
+    want = load_prefs(vdir).get("theme")                            # the saved theme survives a fresh ventoy.json
+    for block in ("theme", "theme_legacy"):
+        files = cfg.get(block, {}).get("file")
+        if want and isinstance(files, list):
+            hit = [i for i, f in enumerate(files) if _theme_of(f) == want]
+            if hit:
+                cfg[block]["default_file"] = hit[0] + 1
     install_f5(vdir, cfg, load_prefs(vdir).get("f5") != "classic", write=not a.dry_run)
     if not a.dry_run:
         fonts = table_themes(root, build_aliases.widths)
         for block in ("theme", "theme_legacy"):
             if "fonts" in cfg.get(block, {}):
-                cfg[block]["fonts"] += sorted(fonts - set(cfg[block]["fonts"]))
+                listed = cfg[block]["file"] if isinstance(cfg[block]["file"], list) else [cfg[block]["file"]]
+                used = []
+                for t in listed:
+                    d = os.path.basename(os.path.dirname(t))
+                    if os.path.exists(os.path.join(vdir, "themes", d, "theme.txt")):
+                        used += [f for f in theme_fonts(os.path.join(vdir, "themes"), d) if f not in used]
+                cfg[block]["fonts"] = used
         classes = install_icons(root, images, load_names(root))
+        cfg["menu_alias"] += header_rows(root, images, build_aliases.widths)
+        classes.insert(0, {"key": "!header", "class": "vs-header"})
+        cfg["menu_alias"] += fat_variants(cfg["menu_alias"])
+        reset_env(vdir)
         cfg["menu_class"] = classes + [e for e in cfg.get("menu_class", []) if not str(e.get("class", "")).startswith("vs-")]   # first match wins
     for e in gen_dirs:
         print(f"  folder {e['dir']:52.52s} -> {e['alias']}")
@@ -984,7 +1067,7 @@ def sync(root, a):
     if os.path.exists(jf):
         shutil.copy(jf, jf + ".bak")
     json.dump(cfg, open(jf, "w", encoding="utf-8"), indent=4, ensure_ascii=False)
-    json.dump({"image": sorted(e["image"] for e in gen), "dir": sorted(e["dir"] for e in gen_dirs)}, open(state_f, "w"))
+    json.dump({"image": sorted(e["image"] for e in gen + fat_variants(gen)), "dir": sorted(e["dir"] for e in gen_dirs)}, open(state_f, "w"))
     troot = os.path.join(vdir, "themes")
     for d in sorted(os.listdir(troot)) if os.path.isdir(troot) else []:
         if d.startswith("versora-") and (not a.theme or d.startswith("versora-" + a.theme + "-")):
@@ -998,7 +1081,7 @@ THEME_ORDER = ["fusion", "midnight", "graphite", "verdant", "clay", "liquid"]
 SUFFIX = {"compact": "-compact", "standard": "", "large": "-large", "xlarge": "-xlarge"}
 GFX = {   # tried left to right by GRUB, the first mode the screen offers is used
     "compact": "1024x768,1280x1024,1280x800,1366x768,1440x900,1600x900,1920x1080",
-    "standard": "1920x1080,1600x900,1440x900,1366x768,1280x1024,1280x800",
+    "standard": "1280x800,1280x720,1366x768,1280x1024,1440x900,1600x900,1920x1080",
     "large": "1920x1080,2560x1440,1600x900",
     "xlarge": "3840x2160,2560x1440",
 }
@@ -1433,8 +1516,12 @@ def f5_text(cfg):
               f'    menuentry "{title} $vtActive" --class=debug_theme_item --class=debug_theme_select --class=F5tool {{',
               '        if [ "$grub_platform" = "pc" ]; then',
               f'            vt_set_theme_path "$vtoy_iso_part{pl}"',
+              f'            set versora_theme="{pl}"',
+              '            save_env -f "$vtoy_iso_part/ventoy/versora-env" versora_theme',
               "        else",
               f'            vt_set_theme_path "$vtoy_iso_part{pu}"',
+              f'            set versora_theme="{pu}"',
+              '            save_env -f "$vtoy_iso_part/ventoy/versora-env" versora_theme',
               "        fi",
               "    }"]
     L += ['    menuentry "$VTLANG_RETURN_PREVIOUS" --class=vtoyret VTOY_RET {', "        echo 'Return ...'", "    }", "}",
@@ -1503,6 +1590,8 @@ def set_control(cfg, key, value):
 
 
 def ensure_tree(cfg):
+    if not any("VTOY_DEFAULT_IMAGE" in c for c in cfg.get("control", [])):
+        set_control(cfg, "VTOY_DEFAULT_IMAGE", "F6>versora_start")     # runs ventoy_grub.cfg at boot
     set_control(cfg, "VTOY_TREE_VIEW_MENU_STYLE", "1")     # no size in front of each row: it breaks the columns
     """folders (Operating Systems > Linux ...) only show in Ventoy's tree view: switch it on when nothing is set"""
     if get_control(cfg, "VTOY_DEFAULT_MENU_MODE") is None:
@@ -1639,6 +1728,8 @@ def settings(root, a):
         shutil.copy(jf, jf + ".bak")
     json.dump(cfg, open(jf, "w", encoding="utf-8"), indent=4, ensure_ascii=False)
     json.dump(prefs, open(os.path.join(vdir, SETTINGS_FILE), "w", encoding="utf-8"), indent=2)
+    if a.theme:
+        reset_env(vdir, keep=False)                  # a theme chosen on the PC replaces the one saved at boot
     print("written:", jf, "(backup: ventoy.json.bak)")
 
 

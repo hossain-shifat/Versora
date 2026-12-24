@@ -1,1 +1,1 @@
-Each file is the menu icon for one OS. To use an official logo, replace the PNG (square, same file name), then run Versora-Update.bat.
+All menu icons. Versora picks one by OS / app name and copies only those in use into the themes.

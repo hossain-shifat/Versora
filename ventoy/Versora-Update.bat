@@ -17,6 +17,9 @@ rem Pillow draws the ring arcs on the USED / FREE / TOTAL cards
 set "RC=%errorlevel%"
 type "%LOG%"
 if not "%RC%"=="0" goto failed
+set "THEME="
+set /p "THEME=Theme at boot (fusion midnight graphite verdant clay liquid, Enter = keep): "
+if defined THEME %PY% "%APP%" settings "%ROOT%" --theme %THEME%
 %PY% "%APP%" autostart on
 if errorlevel 1 goto failed
 echo.

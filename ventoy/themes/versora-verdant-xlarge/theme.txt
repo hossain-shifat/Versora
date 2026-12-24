@@ -41,24 +41,24 @@ terminal-border: "36"
   scrollbar_frame = "sbframe_*.png"
   scrollbar_thumb = "sbthumb_*.png"
 }
-+ label { id = "vs_total_sub" left = 97%-176 top = 96%-28 width = 240 height = 27 text = "USB drive" font = "VSvermono Regular 22" color = "#9db8ab" align = "left" }
-+ label { id = "vs_total_val" left = 97%-176 top = 96%-74 width = 240 height = 39 text = "--" font = "VSvervalue Bold 34" color = "#e4f2ea" align = "left" }
-+ label { left = 97%-176 top = 96%-108 width = 176 height = 27 text = "TOTAL" font = "VSvermono Regular 22" color = "#9db8ab" align = "left" }
-+ label { id = "vs_total_pct" left = 97%-308 top = 96%-68 width = 108 height = 27 text = "100%%" font = "VSvermonob Bold 22" color = "#e4f2ea" align = "center" }
-+ image { left = 97%-344 top = 96%-144 file = "ring_total.png" }
-+ image { left = 97%-344 top = 96%-144 file = "ring_track.png" }
-+ label { id = "vs_free_sub" left = 97%-520 top = 96%-28 width = 240 height = 27 text = "run sync" font = "VSvermono Regular 22" color = "#9db8ab" align = "left" }
-+ label { id = "vs_free_val" left = 97%-520 top = 96%-74 width = 240 height = 39 text = "--" font = "VSvervalue Bold 34" color = "#e4f2ea" align = "left" }
-+ label { left = 97%-520 top = 96%-108 width = 176 height = 27 text = "FREE" font = "VSvermono Regular 22" color = "#9db8ab" align = "left" }
-+ label { id = "vs_free_pct" left = 97%-652 top = 96%-68 width = 108 height = 27 text = "--%%" font = "VSvermonob Bold 22" color = "#e4f2ea" align = "center" }
-+ image { left = 97%-688 top = 96%-144 file = "ring_free.png" }
-+ image { left = 97%-688 top = 96%-144 file = "ring_track.png" }
-+ label { id = "vs_used_sub" left = 97%-864 top = 96%-28 width = 240 height = 27 text = "run sync" font = "VSvermono Regular 22" color = "#9db8ab" align = "left" }
-+ label { id = "vs_used_val" left = 97%-864 top = 96%-74 width = 240 height = 39 text = "--" font = "VSvervalue Bold 34" color = "#e4f2ea" align = "left" }
-+ label { left = 97%-864 top = 96%-108 width = 176 height = 27 text = "USED" font = "VSvermono Regular 22" color = "#9db8ab" align = "left" }
-+ label { id = "vs_used_pct" left = 97%-996 top = 96%-68 width = 108 height = 27 text = "--%%" font = "VSvermonob Bold 22" color = "#e4f2ea" align = "center" }
-+ image { left = 97%-1032 top = 96%-144 file = "ring_used.png" }
-+ image { left = 97%-1032 top = 96%-144 file = "ring_track.png" }
++ label { id = "vs_total_sub" left = 97%-132 top = 96%-21 width = 180 height = 20 text = "USB drive" font = "VSvermono Regular 14" color = "#9db8ab" align = "left" }
++ label { id = "vs_total_val" left = 97%-132 top = 96%-56 width = 180 height = 29 text = "--" font = "VSvervalue Bold 22" color = "#e4f2ea" align = "left" }
++ label { left = 97%-132 top = 96%-81 width = 132 height = 20 text = "TOTAL" font = "VSvermono Regular 14" color = "#9db8ab" align = "left" }
++ label { id = "vs_total_pct" left = 97%-231 top = 96%-51 width = 81 height = 20 text = "100%%" font = "VSvermonob Bold 14" color = "#e4f2ea" align = "center" }
++ image { left = 97%-258 top = 96%-108 file = "ring_total.png" }
++ image { left = 97%-258 top = 96%-108 file = "ring_track.png" }
++ label { id = "vs_free_sub" left = 97%-390 top = 96%-21 width = 180 height = 20 text = "run sync" font = "VSvermono Regular 14" color = "#9db8ab" align = "left" }
++ label { id = "vs_free_val" left = 97%-390 top = 96%-56 width = 180 height = 29 text = "--" font = "VSvervalue Bold 22" color = "#e4f2ea" align = "left" }
++ label { left = 97%-390 top = 96%-81 width = 132 height = 20 text = "FREE" font = "VSvermono Regular 14" color = "#9db8ab" align = "left" }
++ label { id = "vs_free_pct" left = 97%-489 top = 96%-51 width = 81 height = 20 text = "--%%" font = "VSvermonob Bold 14" color = "#e4f2ea" align = "center" }
++ image { left = 97%-516 top = 96%-108 file = "ring_free.png" }
++ image { left = 97%-516 top = 96%-108 file = "ring_track.png" }
++ label { id = "vs_used_sub" left = 97%-648 top = 96%-21 width = 180 height = 20 text = "run sync" font = "VSvermono Regular 14" color = "#9db8ab" align = "left" }
++ label { id = "vs_used_val" left = 97%-648 top = 96%-56 width = 180 height = 29 text = "--" font = "VSvervalue Bold 22" color = "#e4f2ea" align = "left" }
++ label { left = 97%-648 top = 96%-81 width = 132 height = 20 text = "USED" font = "VSvermono Regular 14" color = "#9db8ab" align = "left" }
++ label { id = "vs_used_pct" left = 97%-747 top = 96%-51 width = 81 height = 20 text = "--%%" font = "VSvermonob Bold 14" color = "#e4f2ea" align = "center" }
++ image { left = 97%-774 top = 96%-108 file = "ring_used.png" }
++ image { left = 97%-774 top = 96%-108 file = "ring_track.png" }
 + label { left = 3%+1212 top = 96%-71 width = 81 height = 30 text = "Mode" font = "VSverbtn Regular 25" color = "#e4f2ea" align = "left" }
 + label { left = 3%+1127 top = 96%-68 width = 64 height = 27 text = "F7" font = "VSvermonob Bold 22" color = "#3ddc84" align = "center" }
 + image { left = 3%+1115 top = 96%-92 file = "key5.png" }
@@ -89,7 +89,6 @@ terminal-border: "36"
 + label { left = 50%-452 top = 4%+34 width = 224 height = 27 text = "@VTOY_ISO_RAW@" font = "VSvermonob Bold 22" color = "#fbbf24" align = "center" }
 + label { left = 50%-680 top = 4%+34 width = 224 height = 27 text = "@VTOY_MEM_DISK@" font = "VSvermonob Bold 22" color = "#fbbf24" align = "center" }
 + label { left = 50%-680 top = 50%+440 width = 1380 height = 27 text = "@VTOY_HOTKEY_TIP@" font = "VSvermono Regular 22" color = "#9db8ab" align = "left" }
-+ label { left = 50%-568 top = 50%-372 width = 240 height = 27 text = "NAME" font = "VSvermono Regular 22" color = "#9db8ab" align = "left" }
 + label { id = "vs_count" left = 50%+504 top = 50%-486 width = 176 height = 30 text = "images" font = "VSvermonol Regular 24" color = "#3ddc84" align = "center" }
 + label { left = 50%-469 top = 50%-488 width = 600 height = 35 text = "Boot images" font = "VSvercrumb Regular 30" color = "#e4f2ea" align = "left" }
 + label { left = 50%-499 top = 50%-488 width = 22 height = 35 text = "›" font = "VSvercrumb Regular 30" color = "#9db8ab" align = "left" }

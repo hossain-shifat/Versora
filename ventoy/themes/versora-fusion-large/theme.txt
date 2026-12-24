@@ -41,27 +41,27 @@ terminal-border: "23"
   scrollbar_frame = "sbframe_*.png"
   scrollbar_thumb = "sbthumb_*.png"
 }
-+ label { id = "vs_total_sub" left = 97%-127 top = 96%-28 width = 156 height = 17 text = "USB drive" font = "VSfusmono Regular 14" color = "#94a3b8" align = "left" }
-+ label { id = "vs_total_val" left = 97%-127 top = 96%-59 width = 156 height = 27 text = "--" font = "VSfusvalue Bold 22" color = "#f1f5f9" align = "left" }
-+ label { left = 97%-127 top = 96%-80 width = 114 height = 17 text = "TOTAL" font = "VSfusmono Regular 14" color = "#94a3b8" align = "left" }
-+ label { id = "vs_total_pct" left = 97%-213 top = 96%-54 width = 70 height = 17 text = "100%%" font = "VSfusmonob Bold 14" color = "#f1f5f9" align = "center" }
-+ image { left = 97%-237 top = 96%-104 file = "ring_total.png" }
-+ image { left = 97%-237 top = 96%-104 file = "ring_track.png" }
-+ image { left = 97%-229 top = 96%-94 file = "stat_card.png" }
-+ label { id = "vs_free_sub" left = 97%-367 top = 96%-28 width = 156 height = 17 text = "run sync" font = "VSfusmono Regular 14" color = "#94a3b8" align = "left" }
-+ label { id = "vs_free_val" left = 97%-367 top = 96%-59 width = 156 height = 27 text = "--" font = "VSfusvalue Bold 22" color = "#f1f5f9" align = "left" }
-+ label { left = 97%-367 top = 96%-80 width = 114 height = 17 text = "FREE" font = "VSfusmono Regular 14" color = "#94a3b8" align = "left" }
-+ label { id = "vs_free_pct" left = 97%-452 top = 96%-54 width = 70 height = 17 text = "--%%" font = "VSfusmonob Bold 14" color = "#f1f5f9" align = "center" }
-+ image { left = 97%-476 top = 96%-104 file = "ring_free.png" }
-+ image { left = 97%-476 top = 96%-104 file = "ring_track.png" }
-+ image { left = 97%-468 top = 96%-94 file = "stat_card.png" }
-+ label { id = "vs_used_sub" left = 97%-606 top = 96%-28 width = 156 height = 17 text = "run sync" font = "VSfusmono Regular 14" color = "#94a3b8" align = "left" }
-+ label { id = "vs_used_val" left = 97%-606 top = 96%-59 width = 156 height = 27 text = "--" font = "VSfusvalue Bold 22" color = "#f1f5f9" align = "left" }
-+ label { left = 97%-606 top = 96%-80 width = 114 height = 17 text = "USED" font = "VSfusmono Regular 14" color = "#94a3b8" align = "left" }
-+ label { id = "vs_used_pct" left = 97%-692 top = 96%-54 width = 70 height = 17 text = "--%%" font = "VSfusmonob Bold 14" color = "#f1f5f9" align = "center" }
-+ image { left = 97%-715 top = 96%-104 file = "ring_used.png" }
-+ image { left = 97%-715 top = 96%-104 file = "ring_track.png" }
-+ image { left = 97%-707 top = 96%-94 file = "stat_card.png" }
++ label { id = "vs_total_sub" left = 97%-95 top = 96%-21 width = 117 height = 13 text = "USB drive" font = "VSfusmono Regular 11" color = "#94a3b8" align = "left" }
++ label { id = "vs_total_val" left = 97%-95 top = 96%-44 width = 117 height = 20 text = "--" font = "VSfusvalue Bold 17" color = "#f1f5f9" align = "left" }
++ label { left = 97%-95 top = 96%-60 width = 86 height = 13 text = "TOTAL" font = "VSfusmono Regular 11" color = "#94a3b8" align = "left" }
++ label { id = "vs_total_pct" left = 97%-160 top = 96%-40 width = 52 height = 13 text = "100%%" font = "VSfusmonob Bold 11" color = "#f1f5f9" align = "center" }
++ image { left = 97%-178 top = 96%-78 file = "ring_total.png" }
++ image { left = 97%-178 top = 96%-78 file = "ring_track.png" }
++ image { left = 97%-172 top = 96%-70 file = "stat_card.png" }
++ label { id = "vs_free_sub" left = 97%-275 top = 96%-21 width = 117 height = 13 text = "run sync" font = "VSfusmono Regular 11" color = "#94a3b8" align = "left" }
++ label { id = "vs_free_val" left = 97%-275 top = 96%-44 width = 117 height = 20 text = "--" font = "VSfusvalue Bold 17" color = "#f1f5f9" align = "left" }
++ label { left = 97%-275 top = 96%-60 width = 86 height = 13 text = "FREE" font = "VSfusmono Regular 11" color = "#94a3b8" align = "left" }
++ label { id = "vs_free_pct" left = 97%-339 top = 96%-40 width = 52 height = 13 text = "--%%" font = "VSfusmonob Bold 11" color = "#f1f5f9" align = "center" }
++ image { left = 97%-357 top = 96%-78 file = "ring_free.png" }
++ image { left = 97%-357 top = 96%-78 file = "ring_track.png" }
++ image { left = 97%-351 top = 96%-70 file = "stat_card.png" }
++ label { id = "vs_used_sub" left = 97%-454 top = 96%-21 width = 117 height = 13 text = "run sync" font = "VSfusmono Regular 11" color = "#94a3b8" align = "left" }
++ label { id = "vs_used_val" left = 97%-454 top = 96%-44 width = 117 height = 20 text = "--" font = "VSfusvalue Bold 17" color = "#f1f5f9" align = "left" }
++ label { left = 97%-454 top = 96%-60 width = 86 height = 13 text = "USED" font = "VSfusmono Regular 11" color = "#94a3b8" align = "left" }
++ label { id = "vs_used_pct" left = 97%-519 top = 96%-40 width = 52 height = 13 text = "--%%" font = "VSfusmonob Bold 11" color = "#f1f5f9" align = "center" }
++ image { left = 97%-536 top = 96%-78 file = "ring_used.png" }
++ image { left = 97%-536 top = 96%-78 file = "ring_track.png" }
++ image { left = 97%-530 top = 96%-70 file = "stat_card.png" }
 + label { left = 3%+788 top = 96%-46 width = 52 height = 19 text = "Mode" font = "VSfusbtn Regular 16" color = "#f1f5f9" align = "left" }
 + label { left = 3%+732 top = 96%-44 width = 42 height = 17 text = "F7" font = "VSfusmonob Bold 14" color = "#38bdf8" align = "center" }
 + image { left = 3%+730 top = 96%-55 file = "key5.png" }
@@ -92,7 +92,6 @@ terminal-border: "23"
 + label { left = 50%-294 top = 4%+22 width = 146 height = 17 text = "@VTOY_ISO_RAW@" font = "VSfusmonob Bold 14" color = "#fbbf24" align = "center" }
 + label { left = 50%-442 top = 4%+22 width = 146 height = 17 text = "@VTOY_MEM_DISK@" font = "VSfusmonob Bold 14" color = "#fbbf24" align = "center" }
 + label { left = 50%-442 top = 50%+287 width = 897 height = 17 text = "@VTOY_HOTKEY_TIP@" font = "VSfusmono Regular 14" color = "#94a3b8" align = "left" }
-+ label { left = 50%-369 top = 50%-241 width = 156 height = 17 text = "NAME" font = "VSfusmono Regular 14" color = "#94a3b8" align = "left" }
 + label { id = "vs_count" left = 50%+328 top = 50%-316 width = 114 height = 20 text = "images" font = "VSfusmonol Regular 16" color = "#38bdf8" align = "center" }
 + label { left = 50%-308 top = 50%-318 width = 390 height = 24 text = "Boot images" font = "VSfuscrumb Regular 20" color = "#f1f5f9" align = "left" }
 + label { left = 50%-326 top = 50%-318 width = 12 height = 24 text = "›" font = "VSfuscrumb Regular 20" color = "#94a3b8" align = "left" }
@@ -109,7 +108,6 @@ terminal-border: "23"
 + image { left = 3%+0 top = 4%-5 file = "brand-lockup.png" }
 + image { left = 50%+325 top = 50%-328 file = "count-pill.png" }
 + image { left = 50%-445 top = 50%-337 file = "path-bar.png" }
-+ image { left = 50%-450 top = 50%-248 file = "column-header.png" }
 + image { left = 50%-468 top = 50%+269 file = "box-footer.png" }
 + image { left = 50%-468 top = 50%-350 file = "box-header.png" }
 + image { left = 50%-473 top = 50%-355 file = "main-box.png" }

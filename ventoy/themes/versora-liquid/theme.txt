@@ -41,24 +41,24 @@ terminal-border: "18"
   scrollbar_frame = "sbframe_*.png"
   scrollbar_thumb = "sbthumb_*.png"
 }
-+ label { id = "vs_total_sub" left = 97%-88 top = 96%-14 width = 120 height = 14 text = "USB drive" font = "VSliqmono Regular 11" color = "#b5b9cd" align = "left" }
-+ label { id = "vs_total_val" left = 97%-88 top = 96%-38 width = 120 height = 22 text = "--" font = "VSliqvalue Bold 17" color = "#ffffff" align = "left" }
-+ label { left = 97%-88 top = 96%-54 width = 88 height = 14 text = "TOTAL" font = "VSliqmono Regular 11" color = "#b5b9cd" align = "left" }
-+ label { id = "vs_total_pct" left = 97%-154 top = 96%-34 width = 54 height = 14 text = "100%%" font = "VSliqmonob Bold 11" color = "#ffffff" align = "center" }
-+ image { left = 97%-184 top = 96%-84 file = "ring_total.png" }
-+ image { left = 97%-184 top = 96%-84 file = "ring_track.png" }
-+ label { id = "vs_free_sub" left = 97%-260 top = 96%-14 width = 120 height = 14 text = "run sync" font = "VSliqmono Regular 11" color = "#b5b9cd" align = "left" }
-+ label { id = "vs_free_val" left = 97%-260 top = 96%-38 width = 120 height = 22 text = "--" font = "VSliqvalue Bold 17" color = "#ffffff" align = "left" }
-+ label { left = 97%-260 top = 96%-54 width = 88 height = 14 text = "FREE" font = "VSliqmono Regular 11" color = "#b5b9cd" align = "left" }
-+ label { id = "vs_free_pct" left = 97%-326 top = 96%-34 width = 54 height = 14 text = "--%%" font = "VSliqmonob Bold 11" color = "#ffffff" align = "center" }
-+ image { left = 97%-356 top = 96%-84 file = "ring_free.png" }
-+ image { left = 97%-356 top = 96%-84 file = "ring_track.png" }
-+ label { id = "vs_used_sub" left = 97%-432 top = 96%-14 width = 120 height = 14 text = "run sync" font = "VSliqmono Regular 11" color = "#b5b9cd" align = "left" }
-+ label { id = "vs_used_val" left = 97%-432 top = 96%-38 width = 120 height = 22 text = "--" font = "VSliqvalue Bold 17" color = "#ffffff" align = "left" }
-+ label { left = 97%-432 top = 96%-54 width = 88 height = 14 text = "USED" font = "VSliqmono Regular 11" color = "#b5b9cd" align = "left" }
-+ label { id = "vs_used_pct" left = 97%-498 top = 96%-34 width = 54 height = 14 text = "--%%" font = "VSliqmonob Bold 11" color = "#ffffff" align = "center" }
-+ image { left = 97%-528 top = 96%-84 file = "ring_used.png" }
-+ image { left = 97%-528 top = 96%-84 file = "ring_track.png" }
++ label { id = "vs_total_sub" left = 97%-66 top = 96%-10 width = 90 height = 10 text = "USB drive" font = "VSliqmono Regular 10" color = "#b5b9cd" align = "left" }
++ label { id = "vs_total_val" left = 97%-66 top = 96%-28 width = 90 height = 16 text = "--" font = "VSliqvalue Bold 13" color = "#ffffff" align = "left" }
++ label { left = 97%-66 top = 96%-40 width = 66 height = 10 text = "TOTAL" font = "VSliqmono Regular 10" color = "#b5b9cd" align = "left" }
++ label { id = "vs_total_pct" left = 97%-116 top = 96%-26 width = 40 height = 10 text = "100%%" font = "VSliqmonob Bold 10" color = "#ffffff" align = "center" }
++ image { left = 97%-138 top = 96%-63 file = "ring_total.png" }
++ image { left = 97%-138 top = 96%-63 file = "ring_track.png" }
++ label { id = "vs_free_sub" left = 97%-195 top = 96%-10 width = 90 height = 10 text = "run sync" font = "VSliqmono Regular 10" color = "#b5b9cd" align = "left" }
++ label { id = "vs_free_val" left = 97%-195 top = 96%-28 width = 90 height = 16 text = "--" font = "VSliqvalue Bold 13" color = "#ffffff" align = "left" }
++ label { left = 97%-195 top = 96%-40 width = 66 height = 10 text = "FREE" font = "VSliqmono Regular 10" color = "#b5b9cd" align = "left" }
++ label { id = "vs_free_pct" left = 97%-244 top = 96%-26 width = 40 height = 10 text = "--%%" font = "VSliqmonob Bold 10" color = "#ffffff" align = "center" }
++ image { left = 97%-267 top = 96%-63 file = "ring_free.png" }
++ image { left = 97%-267 top = 96%-63 file = "ring_track.png" }
++ label { id = "vs_used_sub" left = 97%-324 top = 96%-10 width = 90 height = 10 text = "run sync" font = "VSliqmono Regular 10" color = "#b5b9cd" align = "left" }
++ label { id = "vs_used_val" left = 97%-324 top = 96%-28 width = 90 height = 16 text = "--" font = "VSliqvalue Bold 13" color = "#ffffff" align = "left" }
++ label { left = 97%-324 top = 96%-40 width = 66 height = 10 text = "USED" font = "VSliqmono Regular 10" color = "#b5b9cd" align = "left" }
++ label { id = "vs_used_pct" left = 97%-374 top = 96%-26 width = 40 height = 10 text = "--%%" font = "VSliqmonob Bold 10" color = "#ffffff" align = "center" }
++ image { left = 97%-396 top = 96%-63 file = "ring_used.png" }
++ image { left = 97%-396 top = 96%-63 file = "ring_track.png" }
 + label { left = 3%+606 top = 96%-36 width = 40 height = 16 text = "Mode" font = "VSliqbtn Regular 12" color = "#ffffff" align = "left" }
 + label { left = 3%+563 top = 96%-34 width = 32 height = 14 text = "F7" font = "VSliqmonob Bold 11" color = "#488be0" align = "center" }
 + image { left = 3%+561 top = 96%-42 file = "key5.png" }
@@ -89,7 +89,6 @@ terminal-border: "18"
 + label { left = 50%-226 top = 4%+16 width = 112 height = 14 text = "@VTOY_ISO_RAW@" font = "VSliqmonob Bold 11" color = "#fbbf24" align = "center" }
 + label { left = 50%-340 top = 4%+16 width = 112 height = 14 text = "@VTOY_MEM_DISK@" font = "VSliqmonob Bold 11" color = "#fbbf24" align = "center" }
 + label { left = 50%-340 top = 50%+220 width = 690 height = 14 text = "@VTOY_HOTKEY_TIP@" font = "VSliqmono Regular 11" color = "#b5b9cd" align = "left" }
-+ label { left = 50%-284 top = 50%-186 width = 120 height = 14 text = "NAME" font = "VSliqmono Regular 11" color = "#b5b9cd" align = "left" }
 + label { id = "vs_count" left = 50%+252 top = 50%-243 width = 88 height = 15 text = "images" font = "VSliqmonol Regular 12" color = "#488be0" align = "center" }
 + label { left = 50%-233 top = 50%-244 width = 300 height = 18 text = "Boot images" font = "VSliqcrumb Regular 15" color = "#ffffff" align = "left" }
 + label { left = 50%-247 top = 50%-244 width = 10 height = 18 text = "›" font = "VSliqcrumb Regular 15" color = "#b5b9cd" align = "left" }

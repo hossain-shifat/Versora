@@ -261,7 +261,7 @@ class AutoMode(unittest.TestCase):
             finally:
                 versora.find_roots, versora.time.sleep = old_find, old_sleep
             self.assertTrue(os.path.exists(os.path.join(tmp, "ISO", "Windows", "Windows 11 24H2.iso")))
-            self.assertEqual(len(os.listdir(os.path.join(tmp, "Tools", "Live OS"))), 1)
+            self.assertEqual(len([f for f in os.listdir(os.path.join(tmp, "Tools", "Live OS")) if f != versora.HEADER]), 1)
 
 
 if __name__ == "__main__":

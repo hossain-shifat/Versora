@@ -355,7 +355,6 @@ def build_theme(ctx, theme, outroot):
     put("main-box")
     put("box-header")
     put("box-footer")
-    put("column-header")
     put("path-bar")
     put("count-pill")
     put("brand-lockup")
@@ -439,7 +438,6 @@ def build_theme(ctx, theme, outroot):
     label(x0 + w_drive + gap, 90, w_sep + 4, 44, "\u203a", fonts["crumb"], cm)
     label(x0 + w_drive + w_sep + 2 * gap, 90, 300, 44, "Boot images", fonts["crumb"], ct)
     label(892, 97, 88, 29, "images", monol, ca, "center", "vs_count")  # replaced by sync with the real count
-    label(356, 156, 120, 24, "NAME", mono, cm)
     label(300, 554, 690, 40, "@VTOY_HOTKEY_TIP@", mono, cm)
 
     # Ventoy mode flags (empty unless active)
@@ -583,3 +581,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import compact_cards  # noqa: F401  (smaller stat cards)
