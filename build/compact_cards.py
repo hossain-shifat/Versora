@@ -34,3 +34,22 @@ for tdir in glob.glob(os.path.join(os.path.dirname(__file__), "..", "ventoy", "t
         line = re.sub(r"(width|height) = (\d+)", lambda m: f"{m[1]} = {round(int(m[2]) * K)}", line)
         lines[i] = re.sub(r'"(VS\w{3})(value|monob|mono) (\w+) (\d+)"', font, line)
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(lines))
+
+
+def flat_selection():
+    """remove the faint drop shadow around the selection bar; it shows as a dirty line on real screens (safe to repeat)"""
+    for tdir in glob.glob(os.path.join(os.path.dirname(__file__), "..", "ventoy", "themes", "versora-*")):
+        centre = os.path.join(tdir, "sel_c.png")
+        if not os.path.exists(centre):
+            continue
+        im = Image.open(centre).convert("RGBA")
+        ref = im.getpixel((im.width // 2, im.height // 2))[:3]
+        for f in glob.glob(os.path.join(tdir, "sel_*.png")):
+            im = Image.open(f).convert("RGBA")
+            px = [(0, 0, 0, 0) if a < 120 or abs(r - ref[0]) + abs(g - ref[1]) + abs(b - ref[2]) > 110 else (r, g, b, a)
+                  for r, g, b, a in im.getdata()]
+            im.putdata(px)
+            im.save(f)
+
+
+flat_selection()
