@@ -26,7 +26,7 @@
             "/ventoy/themes/versora-liquid/theme.txt"
         ],
         "default_file": 1,
-        "gfxmode": "1280x800,1280x720,1366x768,1280x1024,1440x900,1600x900,1920x1080",
+        "gfxmode": "1920x1080,1600x900,1440x900,1366x768,1280x1024,1280x800",
         "display_mode": "GUI",
         "ventoy_left": "3%",
         "ventoy_top": "97%",

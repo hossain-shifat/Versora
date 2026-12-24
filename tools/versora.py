@@ -37,7 +37,7 @@ Why settings is a PC-side command: Ventoy's F5 menu changes only live in memory 
 has no command that can write to the USB. The values are therefore written into ventoy/ventoy.json, which Ventoy
 reads at every boot.
 """
-import argparse, glob, io, json, os, re, shutil, sys, time
+import argparse, base64, glob, hashlib, io, json, os, re, shutil, sys, time
 
 EXTS = (".iso", ".wim", ".img", ".vhd", ".vhdx", ".efi", ".vtoy")
 
@@ -520,36 +520,58 @@ ICON_ALIASES = (("windows11", "windows11"), ("windows10", "windows10"), ("window
                 ("memtest", "memtest86"), ("partedmagic", "partedmagic"))
 
 
-def icon_for(name, stems):
-    """file name (without .png) in ventoy/versora-icons that fits a parsed OS / app name"""
+def icon_for(name, stems, filename=""):
+    """file name (without .png) in ventoy/versora-icons that fits a parsed OS / app name; drop in
+    <name>.png (for example linuxmint.png) and a matching ISO uses it at the next run"""
+    words = set(re.findall(r"[a-z0-9]+", name.lower()))
     n = re.sub(r"[^a-z0-9]", "", name.lower())
     for word, icon in ICON_ALIASES:
         if word in n and icon in stems:
             return icon
-    hits = [s for s in stems if s not in NOT_APP_ICONS and not s.startswith(("debug_", "vtoy", "iso", "power_"))
-            and len(re.sub(r"[^a-z0-9]", "", s.lower())) >= 4 and re.sub(r"[^a-z0-9]", "", s.lower()) in n]
-    if hits:
-        return max(hits, key=len)
+    for text in (name, filename):
+        n = re.sub(r"[^a-z0-9]", "", text.lower())
+        hits = []
+        for stem in stems:
+            key = re.sub(r"[^a-z0-9]", "", stem.lower())
+            if stem in NOT_APP_ICONS or stem.startswith(("debug_", "vtoy", "iso", "power_")) or len(key) < 2:
+                continue
+            if (len(key) >= 4 and key in n) or key in words:
+                hits.append(stem)
+        if hits:
+            return max(hits, key=len)
     return "linux" if os_of(name) != "windows" and "linux" in stems else "iso"
+
+
+ICON_HEADING = base64.b64decode(              # the word ICON, shown above the icon column
+    "iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAADy0lEQVR42u2YS4wWRRCAP1firi4GQow8hBgNuhxgA0EMBiLy8GyMK1kTTZqDIgbEEOyEpL31hVYUIyB7on0gGMHgycRHiEExUbM+loPRNSbs6k0Befy8dD1Yf9L5MzP8M/7Lz6G+y3RPV/X01FRX1xQoiqIoiqIoiqIoiqIoiqIoiqIoiqIoxVyXddOH2A/sa3KOnc6a9UUCPsRHgH5gETAVOAOMAl8Cbztrjhbo3ghsAB4FZgM3iO6HwMvOmuMZOnOBoeTW086agQy52cDP0t3grNnRKNMxntb3IU7zIR4BDgB9wO1AF3ALMB9YB3whC83SnwF8C2wF7gEmAzcBdwMbgSEf4qomlrK26jtMyLrprNkP7E8Wuli+NsDzzpqXmjDOFOAwMAf4G3gV2AMMAxOBB4BNwH05+h3AIaAHuARsAd4EasBK4HVgOnDAh9ib5UkJC3yI9zprvmqJgVrENjHOGLDaWfN+MnZeXuwgsFkM2Mhq2ZIAW5w125KxD3yII8DXwCTgBeDJnHWcBbrFi0obqGOctlYPYKS7t8E4qaeOOWtedNb8mjG8Rq6ngV0ZuoPAJ9J9zIfYmbOc+k7o9yFOuiYMlBgHYEcFA3cBy6T7ubOmliP6sVy7gftzZL4BBiV2PXGtGGilXE/KNihLD1D3iKECuR+S9rwCuYGqwbpjHLbXBKBXuj86a/6pME16qv1WIPd7jk4j78hWnetDXNJuD5qSfP3RinNMTtonC+RO5Og0xqszwN56TtRuA6WB8FzFObqT9oUCuXRs4hXmrG+zPklB2hqD6oy1MsP/P89y1nwnx3xXwyFy1Q10KscTynA2aXcWyHXm6FzJi55qp4H+BC5Ke2bFOZqKLSViVZoTnQJ6fIjL22IgZ83l5GieI78MZRlO2rcVyM3I0clb2zngrTJH/njFoMPJF15UQf+nxAuL8pvepD3U5Nz1bfYwcGu7DPRG0n6mghfWgM+ku1RKHlmsSk7LI03OfQw4KmWTNW0xkCziXek+7kN8qCCx3OxDvCNjKMr15qzcxYc4H3hQuvucNedLLHF3/R+unX/zz8r2ulP+3LfLS/8ip9syKXcskbJGVkDdBCwEtvoQkfhRA1bIS14P/AX4kmt7D9guSW35fKNVFUUf4izgYBNx6C5nzXCG/kzgUymQZXEa6HPWfNSgl1YU1zlrdmfM/QrwXHLr6lcUnTUjwGJx5UPAiGS/fwDfS9FraZZxRH8UWCDFskE5omv8VyZ9DZjXaJwSDKAoiqIoiqIoiqIoiqIoiqIoiqIoiqK0gH8BLXMSJVX+eboAAAAASUVORK5CYII=")
+OLD_BADGES = {"015477cd25bd8b1cd80ef6aff9e8d652", "0df92ec6099e95011c02b46e3bf7983d", "1f6aab2b2b7add15754e7158797b3c76", "37e1f62713c3c3826e404255fd434d14", "47982be0292f65856de4397a66f28425", "48fe7b02a2d43465571f08fb579c3e6f", "49750ce21d1e2037f002f13c4ea931a7", "573af4b54b12237157b94264feb55f17", "61451c75faea867e2e367c7682a070c1", "69d8953554da3600e4ee640d4a90ce80", "891f2952d741fe4dfab33593b17086d0", "8fc82d7b0055605aa9d63243f2572241", "8fce10e80f2b1f4702f3511a96bd87d0", "902d3e6d6799a9797fd347fe77202df9", "a77417190d9469a1e32f3dc95d99aa10", "b1c04275fbd271d53ef86e39ecc28010", "b3771cd485b3ed6780554fdb9124c5fb", "c10bb7a0c9c6d0bb37f56f6d79ef57e3", "d133c97254477680dcfdd61848b4d7bf", "d612b4433fab7a36a8c372aff0b08e52"}
 
 
 def install_icons(root, images, originals):
     """put the icons in use into every theme as icons/vs-<name>.png, return Ventoy menu_class entries"""
     vdir = os.path.join(root, "ventoy")
     src = os.path.join(vdir, "versora-icons")
+    for f in glob.glob(os.path.join(src, "*.png")):          # letter badges and blank heading of earlier versions
+        with open(f, "rb") as h:
+            old = hashlib.md5(h.read()).hexdigest() in OLD_BADGES
+        if old or os.path.basename(f) == "header.png":
+            os.remove(f)
     stems = {os.path.basename(p)[:-4] for p in glob.glob(os.path.join(src, "*.png"))}
     if not stems:
         return []
     out = []
     for path, _size in images:
         stem = os.path.splitext(os.path.basename(path))[0]
-        out.append({"key": stem, "class": "vs-" + icon_for(parse_name(originals.get(path.lower(), path)), stems)})
-    used = {e["class"][3:] for e in out} | {"header"}
+        orig = originals.get(path.lower(), path)
+        out.append({"key": stem, "class": "vs-" + icon_for(parse_name(orig), stems, os.path.basename(orig))})
+    used = {e["class"][3:] for e in out}
     for icons in glob.glob(os.path.join(vdir, "themes", "versora-*", "icons")):
         for old in glob.glob(os.path.join(icons, "vs-*.png")):
             os.remove(old)
         for name in used & stems:
             shutil.copyfile(os.path.join(src, name + ".png"), os.path.join(icons, f"vs-{name}.png"))
+        with open(os.path.join(icons, "vs-header.png"), "wb") as h:
+            h.write(ICON_HEADING)
     return sorted(out, key=lambda e: -len(e["key"]))
 
 
@@ -920,7 +942,9 @@ def build_aliases(images, order, with_size, names=None):
                 a = arch_of(orig(images[i][0]))
                 cells[i][0] += f" {a}" if a and len(arches) > 1 else f" ({n + 1})"
     for i, (_p, size) in enumerate(images):
-        cells[i] = [x or "-" for x in cells[i]] + ([_human(size)] if with_size else [])
+        name, version, edition = cells[i]
+        cells[i] = [name, version or edition or "-", edition or version or "-"]
+        cells[i] += [_human(size)] if with_size else []
     widths = build_aliases.widths = column_widths(cells)
     return [[p, "".join(c[k][:widths[k] - 2].ljust(widths[k]) for k in range(3)) + "".join(c[3:]), s]
             for (p, s), c in zip(images, cells)]
@@ -1081,7 +1105,7 @@ THEME_ORDER = ["fusion", "midnight", "graphite", "verdant", "clay", "liquid"]
 SUFFIX = {"compact": "-compact", "standard": "", "large": "-large", "xlarge": "-xlarge"}
 GFX = {   # tried left to right by GRUB, the first mode the screen offers is used
     "compact": "1024x768,1280x1024,1280x800,1366x768,1440x900,1600x900,1920x1080",
-    "standard": "1280x800,1280x720,1366x768,1280x1024,1440x900,1600x900,1920x1080",
+    "standard": "1920x1080,1600x900,1440x900,1366x768,1280x1024,1280x800",
     "large": "1920x1080,2560x1440,1600x900",
     "xlarge": "3840x2160,2560x1440",
 }
@@ -1505,9 +1529,7 @@ def f5_text(cfg):
 
     def rel(f):                                    # "/ventoy/themes/versora-clay/theme.txt"
         return f if f.startswith("/") else "/" + f
-    L = ["# Versora F5 menu - written by versora.py, do not edit (delete the VTOY_F5_CMD line in ventoy.json to go back to Ventoy's own)",
-         "vt_enum_video_mode",
-         'submenu "$VTLANG_THEME_SELECT" --class=debug_theme_select --class=F5tool {']
+    L = ['submenu "$VTLANG_THEME_SELECT" --class=debug_theme_select --class=F5tool {']
     for n in names:
         title = THEME_TITLES.get(n, n.capitalize())
         pu, pl = rel(uefi[n]), rel(legacy.get(n, uefi[n]))
@@ -1524,19 +1546,19 @@ def f5_text(cfg):
               '            save_env -f "$vtoy_iso_part/ventoy/versora-env" versora_theme',
               "        fi",
               "    }"]
-    L += ['    menuentry "$VTLANG_RETURN_PREVIOUS" --class=vtoyret VTOY_RET {', "        echo 'Return ...'", "    }", "}",
-          "# all the other original Ventoy F5 entries (language, keyboard, resolution with its [*] mark, power ...)",
-          "set versora_tc=$VTOY_THEME_COUNT",
-          "set VTOY_THEME_COUNT=0",
-          "source $prefix/debug.cfg",
-          "set VTOY_THEME_COUNT=$versora_tc", ""]
-    return "\n".join(L)
+    L += ['    menuentry "Restart now (new theme on every screen)" --class=debug_theme_item --class=F5tool {', "        reboot", "    }",
+          '    menuentry "$VTLANG_RETURN_PREVIOUS" --class=vtoyret VTOY_RET {', "        echo 'Return ...'", "    }", "}"]
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "f5-menu.cfg"), encoding="utf-8") as f:
+        return f.read().replace("@THEMES@", "\n".join(L))
 
 
 def install_f5(vdir, cfg, enable=True, write=True):
     """write ventoy/versora_f5.cfg and point Ventoy's F5 key at it (control VTOY_F5_CMD); off = back to Ventoy's own F5"""
     path = os.path.join(vdir, F5_FILE)
-    text = f5_text(cfg) if enable else None
+    try:
+        text = f5_text(cfg) if enable else None
+    except OSError:                               # f5-menu.cfg is not next to this copy: leave F5 as it is
+        return
     if text:
         if write:
             with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -1623,7 +1645,11 @@ def apply_prefs(cfg, prefs, troot):
             names = [n for n in THEME_ORDER if n in found]
         blocks, _ = make_theme_blocks(troot, names or ["all"], variant or (_variant_of(files[0]) if files else "standard"),
                                       want or cur_default)
+        keep = {k: cfg[k]["gfxmode"] for k in ("theme", "theme_legacy") if not variant and "gfxmode" in cfg.get(k, {})}
         cfg.update(blocks)
+        for k, gfx in keep.items():
+            if k in cfg:
+                cfg[k]["gfxmode"] = gfx
     res = prefs.get("resolution")
     if res:
         for key in ("theme", "theme_legacy"):
