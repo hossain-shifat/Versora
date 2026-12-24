@@ -538,7 +538,7 @@ def icon_for(name, stems, filename=""):
             if (len(key) >= 4 and key in n) or key in words:
                 hits.append(stem)
         if hits:
-            return max(hits, key=len)
+            return max(hits, key=lambda h: (h.lower() not in ("linux", "windows"), len(h)))     # the distro beats "linux"
     return "linux" if os_of(name) != "windows" and "linux" in stems else "iso"
 
 
