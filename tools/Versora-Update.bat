@@ -19,6 +19,8 @@ type "%LOG%"
 if not "%RC%"=="0" goto failed
 %PY% "%APP%" autostart on
 if errorlevel 1 goto failed
+if exist "%ROOT%\ventoy.bat" del "%ROOT%\ventoy.bat"
+if exist "%ROOT%\ventoy\ventoy.bat" del "%ROOT%\ventoy\ventoy.bat"
 echo.
 echo DONE. Safely eject the USB, then boot from it.
 pause

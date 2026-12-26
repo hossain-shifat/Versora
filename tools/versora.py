@@ -282,7 +282,7 @@ TESTS = [
     ("kali-linux-2024.1-installer-amd64.iso", "Kali Linux 2024.1 Installer"),
     ("kali-linux-2024.1-live-amd64.iso", "Kali Linux 2024.1 Live"),
     ("linuxmint-21.3-cinnamon-64bit.iso", "Linux Mint 21.3 Cinnamon"),
-    ("clonezilla-live-3.1.2-9-amd64.iso", "Clonezilla 3.1.2 Live"),
+    ("clonezilla-live-3.1.2-9-amd64.iso", "Clonezilla Live 3.1.2-9"),
     ("proxmox-ve_8.2-1.iso", "Proxmox VE 8.2"),
     ("pop-os_22.04_amd64_intel_21.iso", "Pop!_OS 22.04"),
     ("manjaro-kde-23.1.3-240113-linux66.iso", "Manjaro 23.1.3 KDE"),
@@ -292,7 +292,7 @@ TESTS = [
     ("Zorin-OS-17-Core-64-bit.iso", "Zorin OS 17 Core"),
     ("openSUSE-Tumbleweed-DVD-x86_64-Snapshot20240101.iso", "openSUSE Tumbleweed"),
     ("Tails-amd64-6.0.img", "Tails 6.0"),
-    ("gparted-live-1.5.0-6-amd64.iso", "GParted Live 1.5.0"),
+    ("gparted-live-1.5.0-6-amd64.iso", "GParted Live 1.5.0-6"),
     ("TrueNAS-SCALE-24.04.0.iso", "TrueNAS SCALE 24.04.0"),
     ("Windows.XP.SP3.iso", "Windows XP SP3"),
     ("en_windows_7_ultimate_with_sp1_x64_dvd_u_677332.iso", "Windows 7 Ultimate SP1"),
@@ -311,7 +311,7 @@ TESTS = [
     ("Acronis_True_Image_2021.iso", "Acronis True Image 2021"),
     ("UBCD534.iso", "Ultimate Boot CD 5.3.4"),
     ("ultimate-boot-cd-5.3.8.iso", "Ultimate Boot CD 5.3.8"),
-    ("supergrub2-classic-2.06s3-multiarch-CD.iso", "Super GRUB2 2.06s3 Classic"),
+    ("supergrub2-classic-2.06s3-multiarch-CD.iso", "Super Grub2 Disk 2.06s3"),
     ("OracleLinux-R9-U3-x86_64-dvd.iso", "Oracle Linux 9.3"),
     ("AOMEI.PE.Builder.iso", "AOMEI PE Builder"),
     ("rescuezilla-2.4.2-64bit.jammy.iso", "Rescuezilla 2.4.2"),
@@ -377,6 +377,8 @@ def _norm(name):
 def classify_tool(name):
     """-> 'Applications' | 'Live OS' | 'Other'"""
     n = _norm(name)
+    if any(re.search(key, name, re.I) for key, _label, _v in TOOL_NAMES):      # rescue tools boot: not applications
+        return "Live OS"
     if re.search(_APPS, n):
         return "Applications"
     if re.search(_LIVE, n):
@@ -461,6 +463,33 @@ def plan_moves(root, ready=None):
             for g in group:
                 seen.add(g)
                 moves.append((f"/{d}/{g}", f"/{d}/{sub}/{g}"))
+    moves += misplaced_tools(root, ready)
+    return moves
+
+
+def misplaced_tools(root, ready=None):
+    """rescue tools that an earlier version put in Tools/Applications or Tools/Other"""
+    d = root_dirs(root).get("tools")
+    if not d:
+        return []
+    base = os.path.join(root, d)
+    live = _existing(base, FOLDERS["tools"]["Live OS"])
+    moves = []
+    for wrong in ("Applications", "Other"):
+        sub = _existing(base, wrong)
+        folder = os.path.join(base, sub)
+        if not os.path.isdir(folder):
+            continue
+        names = sorted(os.listdir(folder))
+        for f in names:
+            if not f.lower().endswith((".iso", ".img")) or classify_tool(f) != "Live OS":
+                continue
+            if not any(re.search(key, f, re.I) for key, _label, _v in TOOL_NAMES):
+                continue
+            if os.path.exists(os.path.join(base, live, f)) or (ready and not ready(os.path.join(folder, f))):
+                continue
+            for g in [f] + [x for x in names if x.lower().startswith(f.lower() + ".")]:
+                moves.append((f"/{d}/{sub}/{g}", f"/{d}/{live}/{g}"))
     return moves
 
 
@@ -485,8 +514,27 @@ def _load_state(path):
     return {"image": data.get("image", []), "dir": data.get("dir", [])}
 
 
+# rescue tools: (file name contains, menu name, version pattern)
+TOOL_NAMES = (
+    (r"hbcd[ _-]?pe|hiren", "Hiren's BootCD PE", r"(\d+\.\d+(?:\.\d+)?)"),
+    (r"system[ _-]?rescue", "SystemRescue", r"(\d+\.\d+)"),
+    (r"boot[ _-]?repair", "Boot Repair Disk", None),
+    (r"rescuezilla", "Rescuezilla", r"(\d+\.\d+(?:\.\d+)?)"),
+    (r"memtest86|mt86plus", "Memtest86+", r"(?<![\d])(\d+\.\d+)"),
+    (r"gparted", "GParted Live", r"(\d+(?:\.\d+)+(?:-\d+)?)"),
+    (r"clonezilla", "Clonezilla Live", r"(\d+(?:\.\d+)+(?:-\d+)?|\d{8})"),
+    (r"shredos", "ShredOS", r"(\d{4}\.\d+(?:_\d+)?)"),
+    (r"super[ _-]?grub", "Super Grub2 Disk", r"(2\.\d+s\d+)"),
+)
+
+
 def parse_parts(filename):
     """(name, version, edition); any of the last two may be empty"""
+    base = os.path.splitext(os.path.basename(filename))[0]
+    for key, name, version in TOOL_NAMES:
+        if re.search(key, base, re.I):
+            v = re.search(version, base) if version else None
+            return name, v[1] if v else "", ""
     f = _parse_raw(filename).split("\t")
     return tuple((f + ["", ""])[:3])
 
@@ -515,7 +563,8 @@ NOT_APP_ICONS = {"active", "bin", "boot", "c", "cancel", "cfg", "check", "cmd", 
                  "go-previous", "help", "img", "info", "lang", "lua", "mem", "mod", "mode_text", "mp3", "mp4", "net", "os",
                  "part", "pass", "pf2", "png", "py", "rename", "screen", "search", "select", "settings", "sh", "sort",
                  "space", "strcase", "terminal", "trash", "txt", "vhd", "wim", "header"}
-ICON_ALIASES = (("windows11", "windows11"), ("windows10", "windows10"), ("windows8", "windows8"), ("windows", "windows"),
+ICON_ALIASES = (("hiren", "hirens"), ("gparted", "gparted"), ("clonezilla", "clonezilla"), ("supergrub", "supergrub"),
+                ("windows11", "windows11"), ("windows10", "windows10"), ("windows8", "windows8"), ("windows", "windows"),
                 ("hiren", "boot_windows"), ("macos", "macOS"), ("gparted", "partitions"), ("clonezilla", "backup"),
                 ("memtest", "memtest86"), ("partedmagic", "partedmagic"))
 
@@ -555,7 +604,7 @@ def install_icons(root, images, originals):
         with open(f, "rb") as h:
             old = hashlib.md5(h.read()).hexdigest() in OLD_BADGES
         if old or os.path.basename(f) == "header.png":
-            os.remove(f)
+            _remove(f)
     stems = {os.path.basename(p)[:-4] for p in glob.glob(os.path.join(src, "*.png"))}
     if not stems:
         return []
@@ -567,7 +616,7 @@ def install_icons(root, images, originals):
     used = {e["class"][3:] for e in out}
     for icons in glob.glob(os.path.join(vdir, "themes", "versora-*", "icons")):
         for old in glob.glob(os.path.join(icons, "vs-*.png")):
-            os.remove(old)
+            _remove(old)
         for name in used & stems:
             shutil.copyfile(os.path.join(src, name + ".png"), os.path.join(icons, f"vs-{name}.png"))
         with open(os.path.join(icons, "vs-header.png"), "wb") as h:
@@ -642,9 +691,9 @@ def header_rows(root, images, widths):
         dn[:] = [d for d in dn if not d.startswith(".") and d.lower() not in ("ventoy", "system volume information", "$recycle.bin")]
         rel = os.path.relpath(dp, root).replace("\\", "/")
         if OLD_HEADER in fn:
-            os.remove(os.path.join(dp, OLD_HEADER))
+            _remove(os.path.join(dp, OLD_HEADER))
         if HEADER in fn and ("" if rel == "." else "/" + rel) not in want:
-            os.remove(os.path.join(dp, HEADER))                     # folder has no images any more
+            _remove(os.path.join(dp, HEADER))                     # folder has no images any more
     title = "".join(t.ljust(w) for t, w in zip(("NAME", "VERSION", "EDITION"), widths)) + "SIZE"
     out = []
     for d in sorted(want):
@@ -1012,7 +1061,32 @@ def draw_rings(tdir, fracs):
         out.save(os.path.join(tdir, f"ring_{kind}.png"))
 
 
+SYNCLOCK = os.path.join(os.path.expanduser("~"), ".versora-sync.lock")
+
+
+def _remove(path):
+    """delete a file; it is fine if it has already gone"""
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        pass
+
+
 def sync(root, a):
+    """one sync at a time on this PC: AutoSync and Versora-Update.bat must not rename and delete together"""
+    f = _lock(SYNCLOCK)
+    if f is None:
+        print("another sync is running (AutoSync), waiting for it ...")
+        while f is None:
+            time.sleep(0.5)
+            f = _lock(SYNCLOCK)
+    try:
+        _sync(root, a)
+    finally:
+        f.close()                                     # closing the file releases the lock
+
+
+def _sync(root, a):
     vdir = os.path.join(root, "ventoy")
     if not os.path.isdir(vdir):
         sys.exit(f"no 'ventoy' folder in {root} - pass the USB data partition root")
@@ -1205,7 +1279,7 @@ def find_roots():
 
 def resolve_roots(paths):
     if paths:
-        return paths
+        return [os.path.normpath(p) for p in paths]       # the bat passes F:\\ventoy\\..
     r = script_root()
     if r:
         return [r]
@@ -1307,10 +1381,10 @@ LOCKFILE = os.path.join(os.path.expanduser("~"), ".versora-watch.lock")
 _LOCK = None
 
 
-def _lock():
+def _lock(path=None):
     """open file holding an exclusive lock, or None when a running watcher holds it. Freed by the OS on exit."""
     try:
-        f = open(LOCKFILE, "a")
+        f = open(path or LOCKFILE, "a")
         if os.name == "nt":
             import msvcrt
             f.seek(0)

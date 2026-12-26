@@ -86,7 +86,7 @@ class Organize(unittest.TestCase):
         self.assertEqual(c("hirenpe.iso", "tools"), "Live OS")
         self.assertEqual(c("HBCD_PE_x64.iso", "tools"), "Live OS")
         self.assertEqual(c("SergeiStrelec_x64.iso", "tools"), "Live OS")
-        self.assertEqual(c("clonezilla-live-3.1.2-9-amd64.iso", "tools"), "Applications")
+        self.assertEqual(c("clonezilla-live-3.1.2-9-amd64.iso", "tools"), "Live OS")
         self.assertEqual(c("memtest64.efi", "tools"), "Applications")
         self.assertEqual(c("something.iso", "tools"), "Other")
 
@@ -102,7 +102,7 @@ class Organize(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(tmp, "ISO", "Linux", "ubuntu-24.04.1-desktop-amd64.iso.sha256")))
             self.assertTrue(os.path.exists(os.path.join(tmp, "ISO", "Windows", "Win11_24H2_English_x64.iso")))
             self.assertTrue(os.path.exists(os.path.join(tmp, "Tools", "Live OS", "hirenpe.iso")))
-            self.assertTrue(os.path.exists(os.path.join(tmp, "Tools", "Applications", "clonezilla-live-3.1.2-9-amd64.iso")))
+            self.assertTrue(os.path.exists(os.path.join(tmp, "Tools", "Live OS", "clonezilla-live-3.1.2-9-amd64.iso")))
             cfg = json.load(open(os.path.join(tmp, "ventoy", "ventoy.json")))
             self.assertEqual(cfg["auto_install"][0]["image"], "/ISO/Windows/Win11_24H2_English_x64.iso")
 
